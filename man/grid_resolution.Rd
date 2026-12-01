@@ -23,6 +23,13 @@ neighbouring cell centres in each direction. The median rather than the mean
 so that a single missing row or column does not shift the answer.
 }
 \details{
+Coordinates closer together than a millionth of the grid's extent, or than
+about 1.5e-8 of their own magnitude, are taken as one. A grid that has been
+reprojected and back carries rounding jitter of around 1e-9 degrees,
+depending on the PROJ build. Each row then held several near-identical
+values, the median spacing came out near zero, and the grid was refused as
+finer than any source.
+
 Useful on its own for deciding which way to resample: compare two products and
 the coarser one is the one to bring the other onto, or not, depending on which
 trade-off you want. See \code{\link[=upscale_grid]{upscale_grid()}} for what that choice costs.

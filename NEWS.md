@@ -137,6 +137,12 @@ on the previous code.
   so the built-in datasets read correctly, but older servers refuse it. Each
   catalog entry now records `latitude_descending`, and `erddap_dataset()` reads
   the first and last latitude of a custom dataset to learn its order.
+* **A reprojected target grid was refused as finer than the source** on Linux
+  and Windows. Transforming a grid and back leaves coordinate jitter of about
+  1e-9 degrees on those PROJ builds, and `grid_resolution()` read the
+  near-duplicates as a spacing of ~5e-10. Gaps under a millionth of the grid's
+  extent, or under about 1.5e-8 of the coordinates' magnitude, are now
+  ignored. This was the R-CMD-check failure on every platform but macOS.
 * **CCMP days were cut off part-way on slower connections.** Each day is a
   33 MB file and `download.file()` stops after 60 s by default, so the fetch
   failed with "downloaded length ... != reported length". The timeout is now

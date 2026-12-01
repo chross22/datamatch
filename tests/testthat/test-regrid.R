@@ -255,6 +255,24 @@ test_that("a target grid in another CRS is transformed first", {
   expect_equal(nrow(coarse), nrow(same))
 })
 
+test_that("rounding jitter in the coordinates does not shrink the spacing", {
+  # A grid reprojected and back carries jitter of about 1e-9 degrees on some
+  # PROJ builds (Linux and Windows CI, not macOS). The near-duplicate values
+  # made the median spacing ~5e-10 and the target was refused as too fine.
+  set.seed(1)
+  d <- expand.grid(x = seq(-70, -69, by = 0.5), y = seq(42, 43, by = 0.5))
+  d$x <- d$x + stats::runif(nrow(d), -1e-9, 1e-9)
+  d$y <- d$y + stats::runif(nrow(d), -1e-9, 1e-9)
+  jittered <- sf::st_as_sf(d, coords = c("x", "y"), crs = 4326)
+
+  expect_equal(grid_resolution(jittered), c(x = 0.5, y = 0.5), tolerance = 1e-6)
+  expect_no_error(upscale_grid(grid_of(0.1), to = jittered, min_coverage = 0))
+
+  # A single row stays a single row, jitter or not.
+  row <- jittered[abs(d$y - 42) < 1e-6, ]
+  expect_true(is.na(grid_resolution(row)[["y"]]))
+})
+
 test_that("a single row or column is refused with a clear message", {
   fine <- grid_of(0.1)
   row <- sf::st_as_sf(data.frame(x = c(-70, -69.5, -69), y = 42),

@@ -4,6 +4,13 @@
 #' neighbouring cell centres in each direction. The median rather than the mean
 #' so that a single missing row or column does not shift the answer.
 #'
+#' Coordinates closer together than a millionth of the grid's extent, or than
+#' about 1.5e-8 of their own magnitude, are taken as one. A grid that has been
+#' reprojected and back carries rounding jitter of around 1e-9 degrees,
+#' depending on the PROJ build. Each row then held several near-identical
+#' values, the median spacing came out near zero, and the grid was refused as
+#' finer than any source.
+#'
 #' Useful on its own for deciding which way to resample: compare two products and
 #' the coarser one is the one to bring the other onto, or not, depending on which
 #' trade-off you want. See [upscale_grid()] for what that choice costs.
@@ -25,7 +32,15 @@ grid_resolution <- function(env_dat) {
   xy <- sf::st_coordinates(sf::st_geometry(env_dat))
   spacing <- function(v) {
     v <- sort(unique(v))
-    if (length(v) < 2) NA_real_ else stats::median(diff(v))
+    if (length(v) < 2) return(NA_real_)
+    gaps <- diff(v)
+    # Relative to the extent for wide grids; relative to the coordinates'
+    # magnitude for a single jittered row or column, whose extent is itself
+    # only the jitter.
+    tolerance <- max(1e-6 * (v[length(v)] - v[1]),
+                     sqrt(.Machine$double.eps) * max(abs(v)))
+    gaps <- gaps[gaps > tolerance]
+    if (length(gaps) == 0) NA_real_ else stats::median(gaps)
   }
   c(x = spacing(xy[, 1]), y = spacing(xy[, 2]))
 }
