@@ -61,7 +61,8 @@ plot_mesh(
 
 - ...:
 
-  passed to [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  passed to
+  [`sf::plot.sf()`](https://r-spatial.github.io/sf/reference/plot.html)
 
 ## Value
 
