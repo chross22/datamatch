@@ -131,6 +131,16 @@ on the previous code.
 * **Cache files are written whole or not at all**, through a working file renamed
   into place, so an interrupted or concurrent fetch cannot leave a truncated
   file. NetCDF handles in HYCOM and FVCOM are closed when a read fails.
+* **ERDDAP latitude ranges are requested in the order the axis is stored.**
+  Both VIIRS chlorophyll products store latitude north to south, and requests
+  were always written south to north. ERDDAP 2.x servers reverse such a range,
+  so the built-in datasets read correctly, but older servers refuse it. Each
+  catalog entry now records `latitude_descending`, and `erddap_dataset()` reads
+  the first and last latitude of a custom dataset to learn its order.
+* **CCMP days were cut off part-way on slower connections.** Each day is a
+  33 MB file and `download.file()` stops after 60 s by default, so the fetch
+  failed with "downloaded length ... != reported length". The timeout is now
+  raised to 600 s for the download, as the climate-index download already did.
 * **The weekly source check no longer closes the drift issue when the check did
   not run**, and counts an unreachable archive once per ISO week, ignoring
   total-outage runs.

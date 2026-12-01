@@ -54,6 +54,8 @@ erddap_datasets <- function() {
                     ICE = "sea_ice_fraction"),
       units = c(SST = "degrees C", SST_ERROR = "degrees C", ICE = "fraction"),
       has_altitude = FALSE,
+      # Stored south to north. See erddap_query() for why the order matters.
+      latitude_descending = FALSE,
       start = as.Date("2002-06-01"),
       end = NA,
       frequency = "daily",
@@ -74,6 +76,8 @@ erddap_datasets <- function() {
       # This one carries a singleton altitude axis between time and latitude,
       # which the request has to account for or the slice comes back empty.
       has_altitude = TRUE,
+      # Stored north to south (latitude[0] is 89.96).
+      latitude_descending = TRUE,
       start = as.Date("2020-05-01"),
       end = NA,
       frequency = "daily",
@@ -92,6 +96,8 @@ erddap_datasets <- function() {
       variables = c(CHL = "chla"),
       units = c(CHL = "mg/m3"),
       has_altitude = FALSE,
+      # Stored north to south (latitude[0] is 89.98).
+      latitude_descending = TRUE,
       start = as.Date("2012-01-02"),
       end = as.Date("2022-07-25"),
       frequency = "daily",
@@ -170,12 +176,52 @@ erddap_dataset <- function(server, dataset_id, variables = NULL, label = NULL,
          vapply(variables, function(v) das[[v]]$units %||% NA_character_,
                 character(1)), names(variables)),
        has_altitude = "altitude" %in% found,
+       latitude_descending = erddap_latitude_descending(server, dataset_id),
        start = if (length(span) == 2) as.Date(as.POSIXct(span[1], origin = "1970-01-01", tz = "UTC")) else NA,
        end = if (length(span) == 2) as.Date(as.POSIXct(span[2], origin = "1970-01-01", tz = "UTC")) else NA,
        frequency = "unknown",
        resolution = NA_character_,
        label = label %||% dataset_id,
        reference = reference)
+}
+
+#' Find out which way an ERDDAP dataset's latitude axis is stored
+#'
+#' The `.das` gives the latitude range but not its order, so the first and last
+#' values of the axis are read, one value each. [erddap_query()] uses the answer
+#' to write the latitude range in storage order.
+#'
+#' @param server,dataset_id the ERDDAP server and dataset
+#' @return `TRUE` when latitude is stored north to south, `FALSE` when south to
+#'   north, `NA` when the axis could not be read
+#' @keywords internal
+erddap_latitude_descending <- function(server, dataset_id) {
+  first_last <- vapply(c("0", "last"), function(index) {
+    erddap_axis_value(server, dataset_id, "latitude", index)
+  }, numeric(1))
+  if (anyNA(first_last)) {
+    warning("Could not read the latitude axis of ", dataset_id, " to learn its ",
+            "order; requests will give it south to north, which older ERDDAP ",
+            "servers refuse for a north-to-south axis.", call. = FALSE)
+    return(NA)
+  }
+  first_last[[1]] > first_last[[2]]
+}
+
+#' Read one value of a griddap axis
+#'
+#' @param server,dataset_id the ERDDAP server and dataset
+#' @param axis <char> the axis name
+#' @param index <char> the griddap index, such as `"0"` or `"last"`
+#' @return the value, or `NA` when it could not be read
+#' @keywords internal
+erddap_axis_value <- function(server, dataset_id, axis, index) {
+  url <- paste0(server, "/griddap/", dataset_id, ".csv?", axis, "%5B", index,
+                "%5D")
+  lines <- tryCatch(readLines(url, warn = FALSE), error = function(e) NULL,
+                    warning = function(w) NULL)
+  # Two header lines (name, units), then the value.
+  if (length(lines) < 3) NA_real_ else suppressWarnings(as.numeric(lines[3]))
 }
 
 #' Read and parse an ERDDAP dataset's attribute document
@@ -455,19 +501,7 @@ erddap_read_day <- function(spec, vars, day, bounding_box) {
          call. = FALSE)
   }
 
-  window <- sprintf("[(%sT00:00:00Z):(%sT23:59:59Z)]", format(day), format(day))
-  # A singleton altitude axis sits between time and latitude where present, and
-  # omitting it makes griddap reject the request.
-  altitude <- if (isTRUE(spec$has_altitude)) "[(0.0):(0.0)]" else ""
-  box <- sprintf("[(%f):(%f)][(%f):(%f)]",
-                 bounding_box[["ymin"]], bounding_box[["ymax"]],
-                 bounding_box[["xmin"]], bounding_box[["xmax"]])
-
-  query <- paste(vapply(vars, function(v) {
-    paste0(spec$variables[[v]], window, altitude, box)
-  }, character(1)), collapse = ",")
-
-  url <- paste0(spec$server, "/griddap/", spec$dataset_id, ".nc?", query)
+  url <- erddap_query(spec, vars, day, bounding_box)
   destination <- tempfile(fileext = ".nc")
   on.exit(unlink(destination), add = TRUE)
 
@@ -515,6 +549,38 @@ erddap_read_day <- function(spec, vars, day, bounding_box) {
   frame$DAY <- as.integer(format(day, "%d"))
   rownames(frame) <- NULL
   frame
+}
+
+#' Build the griddap request for one day in a box
+#'
+#' A griddap range is written `(start):(stop)` in the order the axis is stored.
+#' ERDDAP 2.x servers accept a south-to-north range on a north-to-south axis and
+#' reverse it, but older ones refuse it, so the latitude range is written in the
+#' dataset's own order when `spec$latitude_descending` is `TRUE`. When the order
+#' is unknown (`NA`, or a hand-built spec without the field) the range is written
+#' south to north, which is right for an ascending axis.
+#'
+#' The rows read back are labelled from the latitude axis in the returned file,
+#' so the order of the request does not change which value lands where.
+#'
+#' @inheritParams erddap_read_day
+#' @return the request URL
+#' @keywords internal
+erddap_query <- function(spec, vars, day, bounding_box) {
+  window <- sprintf("[(%sT00:00:00Z):(%sT23:59:59Z)]", format(day), format(day))
+  # A singleton altitude axis sits between time and latitude where present, and
+  # omitting it makes griddap reject the request.
+  altitude <- if (isTRUE(spec$has_altitude)) "[(0.0):(0.0)]" else ""
+  latitudes <- c(bounding_box[["ymin"]], bounding_box[["ymax"]])
+  if (isTRUE(spec$latitude_descending)) latitudes <- rev(latitudes)
+  box <- sprintf("[(%f):(%f)][(%f):(%f)]", latitudes[1], latitudes[2],
+                 bounding_box[["xmin"]], bounding_box[["xmax"]])
+
+  query <- paste(vapply(vars, function(v) {
+    paste0(spec$variables[[v]], window, altitude, box)
+  }, character(1)), collapse = ",")
+
+  paste0(spec$server, "/griddap/", spec$dataset_id, ".nc?", query)
 }
 
 #' Printable dictionary of the ERDDAP datasets and their variables

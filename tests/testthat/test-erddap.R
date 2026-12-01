@@ -13,6 +13,10 @@ test_that("every ERDDAP dataset entry is fully specified", {
     }
     expect_true(grepl("^https://", spec$server), info = name)
     expect_true(is.logical(spec$has_altitude), info = name)
+    # Known for every built-in dataset, so no request depends on the server
+    # reversing a range written in the wrong order.
+    expect_true(isTRUE(spec$latitude_descending) ||
+                  isFALSE(spec$latitude_descending), info = name)
     # Every variable must carry units, or a shared column name means two things.
     expect_setequal(names(spec$units), names(spec$variables))
   }
@@ -111,7 +115,8 @@ test_that("a custom dataset with no time range is read rather than crashing", {
            "  longitude {", '    String units "degrees_east";', "  }",
            "  sst {", '    String units "degree_C";', "  }", "}")
   local_mocked_bindings(
-    erddap_metadata = function(server, dataset_id) erddap_parse_das(das))
+    erddap_metadata = function(server, dataset_id) erddap_parse_das(das),
+    erddap_latitude_descending = function(server, dataset_id) FALSE)
   spec <- erddap_dataset("https://erddap.invalid/erddap", "noRange",
                          variables = c(SST = "sst"))
   expect_true(is.na(spec$start))
@@ -188,4 +193,45 @@ test_that("VIIRS chlorophyll reads and lands in a CHL column", {
   expect_equal(source_of(chl), "erddap:VIIRSCHL")
   # Gulf of Maine summer chlorophyll: order 0.1-10 mg/m3.
   expect_true(all(chl$CHL > 0.01 & chl$CHL < 50))
+})
+
+test_that("the latitude range is requested in the order the axis is stored", {
+  # Both VIIRS chlorophyll products store latitude north to south. ERDDAP 2.x
+  # reverses a south-to-north range on such an axis, but older servers refuse
+  # it, so the request is written in storage order.
+  bb <- c(xmin = -70, xmax = -66, ymin = 41, ymax = 44)
+  day <- as.Date("2020-06-01")
+  catalog <- erddap_datasets()
+
+  descending <- erddap_query(catalog$VIIRSCHL2018, "CHL", day, bb)
+  expect_match(descending, "[(44.000000):(41.000000)][(-70.000000):(-66.000000)]",
+               fixed = TRUE)
+  ascending <- erddap_query(catalog$MUR, "SST", day, bb)
+  expect_match(ascending, "[(41.000000):(44.000000)][(-70.000000):(-66.000000)]",
+               fixed = TRUE)
+
+  # Unknown order: south to north, as before the order was recorded.
+  unknown <- catalog$MUR
+  unknown$latitude_descending <- NULL
+  expect_identical(erddap_query(unknown, "SST", day, bb), ascending)
+  unknown$latitude_descending <- NA
+  expect_identical(erddap_query(unknown, "SST", day, bb), ascending)
+})
+
+test_that("the latitude order of a custom dataset is read from its axis", {
+  axis <- c("0" = 89.98, last = -89.98)
+  local_mocked_bindings(
+    erddap_axis_value = function(server, dataset_id, axis, index) axis_values[[index]])
+  axis_values <- axis
+  expect_true(erddap_latitude_descending("https://erddap.invalid/erddap", "x"))
+  axis_values <- -axis
+  expect_false(erddap_latitude_descending("https://erddap.invalid/erddap", "x"))
+
+  # An axis that cannot be read gives NA, with a warning saying what follows.
+  local_mocked_bindings(
+    erddap_axis_value = function(server, dataset_id, axis, index) NA_real_)
+  expect_warning(
+    order <- erddap_latitude_descending("https://erddap.invalid/erddap", "x"),
+    "south to north")
+  expect_true(is.na(order))
 })

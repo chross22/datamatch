@@ -127,6 +127,12 @@ download_ccmp_day <- function(spec, day, destination) {
     as.integer(format(day, "%Y")), as.integer(format(day, "%m")),
     as.integer(format(day, "%d"))))
 
+  # Each day is a global file of about 33 MB. download.file() stops at 60 s by
+  # default, which cut it off part-way on links slower than about 4.4 Mbit/s
+  # ("downloaded length ... != reported length").
+  previous <- options(timeout = max(600, getOption("timeout", 60)))
+  on.exit(options(previous), add = TRUE)
+
   status <- tryCatch(
     utils::download.file(url, destination, mode = "wb", quiet = TRUE),
     error = function(e) conditionMessage(e),

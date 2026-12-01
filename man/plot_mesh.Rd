@@ -34,7 +34,7 @@ on a fine mesh where the edges would otherwise be all you see.}
 
 \item{main}{plot title}
 
-\item{...}{passed to \code{\link[=plot]{plot()}}}
+\item{...}{passed to \code{\link[sf:plot.sf]{sf::plot.sf()}}}
 }
 \value{
 the \code{sf} object that was drawn, invisibly, with the joined column if

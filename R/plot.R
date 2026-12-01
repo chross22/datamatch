@@ -420,7 +420,7 @@ numeric_for_plot <- function(x) {
 #' @param border colour for cell edges. `NA` hides them, which is what you want
 #'   on a fine mesh where the edges would otherwise be all you see.
 #' @param main plot title
-#' @param ... passed to [plot()]
+#' @param ... passed to [sf::plot.sf()]
 #' @return the `sf` object that was drawn, invisibly, with the joined column if
 #'   `values` was given
 #' @examples
