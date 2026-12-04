@@ -46,10 +46,10 @@ matched <- matchData(matched,      accessCCMP(vars = "WSPD", ...))
 > you used. `matchData()` writes a `<var>_source` column saying which,
 > and `source_of()` reads it back.
 
-This README is the front door. The detail lives in [four
-articles](#vignettes), and [“Choosing a data
+More detail is available in the [four
+vignettes](#vignettes), and [“Choosing a data
 source”](https://chross22.github.io/datamatch/articles/sources.html)
-compares the seven side by side if that is what you came for.
+compares the seven data sources side by side.
 
 ## Installation
 
