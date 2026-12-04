@@ -90,8 +90,8 @@ called \code{SST} rather than \code{thetao}.
 
 The products carry their own DOIs and Copernicus asks that they be cited with
 an access date. \code{variable_dataset()} says which product a variable came from,
-and \code{product_url()} links to its page. The README's References section lists
-every DOI.
+and \code{product_url()} links to its page. The "What to cite" section of
+\code{vignette("sources", package = "datamatch")} lists every DOI.
 
 Because the catalog knows which product and dataset holds each variable,
 \strong{\code{product_id} and \code{dataset_id} can be omitted} when every requested variable

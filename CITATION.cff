@@ -2,8 +2,9 @@ cff-version: 1.2.0
 message: >-
   If you use this software, please cite it using the metadata below. The data
   products a given run fetches carry their own citations, which are separate
-  and also required - see the References section of the README, and the
-  reference field each source catalog carries at runtime.
+  and also required - see the 'What to cite' section of the 'Choosing a data
+  source' vignette (https://camilleross.org/datamatch/articles/sources.html#what-to-cite),
+  and the reference field each source catalog carries at runtime.
 title: "datamatch: Fetch Ocean Data from Several Sources and Match It in Space and Time"
 type: software
 version: 0.3.0

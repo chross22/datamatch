@@ -495,8 +495,8 @@ stop_if_legacy_positional <- function(vars) {
 #' @section Citing the data:
 #' The products carry their own DOIs and Copernicus asks that they be cited with
 #' an access date. `variable_dataset()` says which product a variable came from,
-#' and `product_url()` links to its page. The README's References section lists
-#' every DOI.
+#' and `product_url()` links to its page. The "What to cite" section of
+#' `vignette("sources", package = "datamatch")` lists every DOI.
 #'
 #' Because the catalog knows which product and dataset holds each variable,
 #' **`product_id` and `dataset_id` can be omitted** when every requested variable
