@@ -282,7 +282,7 @@ index_dictionary()          # carries the climate index references
 ### Copernicus Marine Service
 
 [Copernicus asks for a specific
-form](https://help.marine.copernicus.eu/en/articles/4444611-how-to-cite-copernicus-marine-products-and-services),
+form](https://help.marine.copernicus.eu/en/articles/4444611-citing-copernicus-marine-products-and-services),
 including the access date:
 
 > *Product Title*. E.U. Copernicus Marine Service Information (CMEMS). Marine
