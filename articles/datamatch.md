@@ -1,13 +1,19 @@
 # Getting started with datamatch
 
-This walks a set of observations from raw positions to a table a model
-can be fitted to, and shows what each step actually returns.
+The datamatch package pulls environmental data from selected online
+sources and streamlines the process of matching these data to
+observations. The package includes tools for handling spatial and
+temporal mismatches and resolves projection issues. Any type of grid can
+be used - from regular grids in most sources to the irregular triangular
+mesh in FVCOM.
 
-Every number and figure below is computed when the vignette is built.
-Nothing is downloaded: the covariates are synthetic, generated to look
-like a Gulf of Maine grid with a seasonal cycle and satellite cloud
-gaps. The calls are the ones you would make against real data, so a
-fetch is the only thing to substitute.
+Below is an example datamatch workflow. Sea surface temperature and
+mixed-layer depth are pulled from copernicus in 2015 for the
+predetermined bounding box. One nice feature of this package is the
+standardized variable names. For example, each Copernicus data product
+has a product ID and dataset ID. The datamatch package automatically
+converts known covariate acronym strings to the correct products and
+datasets, even as Copernicus and other resources continue to update.
 
 ``` r
 
@@ -18,7 +24,7 @@ env <- accessCopernicus(vars = c("SST", "MLD"), years = 2015, months = 1:12,
 ```
 
 [`accessCopernicus()`](https://camilleross.org/datamatch/reference/accessCopernicus.md)
-returns one row per grid cell per time step, as an `sf` point object:
+returns one row per grid cell per time step as an `sf` point object:
 
 ``` r
 
@@ -42,15 +48,16 @@ env
 #> 10 3.611061 72.95215 2015     1   1 POINT (-67.75 41)
 ```
 
-## Look before you model
+## Checking a download
 
-Three plots answer the questions worth asking of a download, and each
-returns the data it drew rather than only drawing it.
+The package includes three plotting functions for inspecting data before
+they are used. Each one returns the data it drew. The values behind a
+figure are available for further use.
 
 [`plot_env()`](https://camilleross.org/datamatch/reference/plot_env.md)
-maps one variable for one time step. This is the fastest way to catch a
-bounding box that landed somewhere unintended, or a variable that is
-entirely `NA`:
+maps one variable for one time step. For example, this is the fastest
+way to catch a bounding box that landed in the wrong place. It will also
+show a variable that came back entirely `NA`:
 
 ``` r
 
@@ -60,8 +67,8 @@ plot_env(env, "SST", time = c(MONTH = 8))
 ![](datamatch_files/figure-html/plot-env-1.png)
 
 [`plot_series()`](https://camilleross.org/datamatch/reference/plot_series.md)
-reduces each step to one number over the study area, so the seasonal
-cycle and its spatial spread are both visible:
+reduces each time step to a single number over the study area. Both the
+seasonal cycle and the spatial spread within each step are shown:
 
 ``` r
 
@@ -80,11 +87,11 @@ head(series, 4)
 #> 4      SST    4    04 5.467445 4.3553468 6.525119
 ```
 
-## Gaps are not spread evenly
+## Missing data
 
-Satellite variables are missing wherever cloud blocked the view, and
-those gaps cluster in particular seasons. Adding a chlorophyll field
-with realistic winter gaps:
+Satellite variables are missing wherever cloud blocked the view. These
+gaps are concentrated in particular seasons. Here, a chlorophyll field
+is added with realistic winter gaps:
 
 ``` r
 
@@ -96,7 +103,8 @@ env$CHL[!winter][sample(sum(!winter), round(sum(!winter) * 0.1))] <- NA
 ```
 
 [`plot_coverage()`](https://camilleross.org/datamatch/reference/plot_coverage.md)
-is the one to run before trusting a monthly mean:
+reports the fraction of cells carrying a value in each time step. It is
+worth running before a monthly mean is used:
 
 ``` r
 
@@ -111,15 +119,16 @@ round(coverage$coverage[coverage$variable == "CHL"], 2)
 #>  [1] 0.17 0.24 0.89 0.86 0.92 0.91 0.89 0.89 0.91 0.92 0.20 0.20
 ```
 
-A quarter of the grid in winter and near-complete in summer is exactly
-the shape that decides whether a winter value means anything.
+Coverage is near-complete in summer and drops to about a quarter of the
+grid in winter. A winter mean is built from far fewer cells than a
+summer one.
 
 ## Matching
 
 [`matchData()`](https://camilleross.org/datamatch/reference/matchData.md)
 joins each observation to the nearest cell within the same time period.
-Some observations here are deliberately placed in a month the covariates
-do not cover, and some outside the grid:
+Here, some observations are deliberately placed in a month the
+covariates do not cover and some are outside of the bounding box:
 
 ``` r
 
@@ -144,17 +153,19 @@ sf::st_drop_geometry(matched)[c("MONTH", "count", "SST", "MLD", "CHL")]
 #> 6     6    21 11.425503 25.23311       NA
 ```
 
-Every observation comes back, in the same order, with the covariates
-attached. The last one sits well outside the grid and still matched —
+Observation data are returned in their original order with the requested
+covariates attached. The last one sits well outside the grid and still
+matched —
 [`matchData()`](https://camilleross.org/datamatch/reference/matchData.md)
-uses the *nearest* cell, and nearest has no maximum distance. That is
-worth knowing: an observation far outside the study area is joined to
-the closest edge cell rather than dropped, so check your bounding box
-covers your stations.
+uses the *nearest* cell, which has no maximum distance. For example, an
+observation far outside the study area is joined to the closest edge
+cell rather than dropped. Be sure to check your bounding box covers your
+stations.
 
-The November observation has `NA` chlorophyll, because that cell was
-under cloud. That is a real gap rather than a failure, and the source of
-it is worth checking before dropping the row:
+The November observation has `NA` chlorophyll because that cell was
+under cloud. This is a real gap in the source data rather than a failure
+of the match. Be sure to check where a missing value came from before
+the row is dropped:
 
 ``` r
 
@@ -165,12 +176,12 @@ colSums(is.na(sf::st_drop_geometry(matched)))
 
 ## Choosing a resolution
 
-Real products do not share a grid. Physics is 0.083°, biogeochemistry
-0.25°, and satellite ocean colour 4 km, so combining them means deciding
-which grid to keep.
+Different data products usually do not share a grid. For example,
+Copernicus physics data is 0.083°, biogeochemistry 0.25°, and satellite
+ocean colour 4 km.
 
-Aggregating is the safe direction, because every value in the result
-summarises values that were really measured:
+Aggregating to a coarser grid is the safer direction. Every value in the
+result summarises values that were actually measured:
 
 ``` r
 
@@ -181,8 +192,8 @@ c(cells_before = nrow(env) / 12, cells_after = nrow(coarse) / 12)
 #>          221           48
 ```
 
-Interpolating is the direction to be careful in. It adds cells, not
-information:
+Interpolating to a finer grid should be done with more care. It adds
+cells without adding information:
 
 ``` r
 
@@ -193,13 +204,14 @@ all(stats::na.omit(fine$SST) %in% coarse$SST)
 #> [1] TRUE
 ```
 
-`bilinear` would return a smooth field that looks like a finely-resolved
-measurement and is not, which is why the blunt method is the default.
+The `bilinear` method returns a smooth field that can look like a finely
+resolved measurement when it is not. For that reason `nearest` is the
+default.
 
 ### Partial coverage comes back NA
 
-Aggregating chlorophyll over the winter, when most cells are empty, is
-the case `min_coverage` exists for:
+Aggregating chlorophyll over the winter leaves most cells empty. The
+`min_coverage` argument exists for that case:
 
 ``` r
 
@@ -214,13 +226,15 @@ c(reported_at_half_coverage = sum(!is.na(strict$CHL)),
 #>                         1                        39
 ```
 
-Both numbers are available; only one of them says how much went into it.
-`keep_counts = TRUE` returns the fraction behind each value.
+Both values are returned. Only the stricter one reflects how much data
+went into it. Setting `keep_counts = TRUE` adds a `<var>_coverage`
+column. That column gives the fraction of source cells that carried a
+value.
 
 ## Covariates that are not gridded
 
-Two other kinds attach differently. Seafloor terrain is static, so the
-same value goes to every time step at a location:
+Two other kinds of covariate attach differently. Seafloor terrain is
+static. The same value is given to every time step at a location:
 
 ``` r
 
@@ -228,8 +242,8 @@ bathy <- fetch_bathymetry(bounding_box = bb)
 matched <- attach_bathymetry(matched, bathy, c("DEPTH", "SLOPE", "TPI"))
 ```
 
-Climate indices have no spatial dimension at all — one value per month
-describes the whole basin, so every observation in a month receives the
+Climate indices have no spatial dimension at all. One value per month
+describes the whole basin. Every observation in that month receives the
 same number:
 
 ``` r
@@ -237,9 +251,10 @@ same number:
 matched <- attach_climate_index(matched, c("NAO", "AMOC"))
 ```
 
-That makes them a different kind of covariate. They carry information
-about *when*, and none about *where* within a region conditions are
-better. A model given only indices cannot produce a map.
+This makes them a different kind of covariate. They carry information
+about *when* conditions change. They carry none about *where* within a
+region those conditions are better. For example, a model given only
+indices cannot produce a map.
 
 ``` r
 
@@ -255,10 +270,9 @@ as.data.frame(index_dictionary())[c("name", "units", "source")]
 
 ## Where to go next
 
-- [`vignette("datamatch")`](https://camilleross.org/datamatch/articles/datamatch.md)
-  is this document; the [README](https://github.com/chross22/datamatch)
-  covers the same ground in more depth, including forecasts, daily data,
-  and gap filling.
+- The [README](https://github.com/chross22/datamatch) covers the same
+  ground in more depth, including forecasts, daily data, and gap
+  filling.
 - [`variable_dictionary()`](https://camilleross.org/datamatch/reference/variable_dictionary.md)
   and
   [`index_dictionary()`](https://camilleross.org/datamatch/reference/index_dictionary.md)

@@ -45,7 +45,7 @@ matched <- matchData(matched,      accessCCMP(vars = "WSPD", ...))
 
 More detail is available in the [four vignettes](#vignettes), and
 [“Choosing a data
-source”](https://chross22.github.io/datamatch/articles/sources.html)
+source”](https://camilleross.org/datamatch/articles/sources.html)
 compares the seven data sources side by side.
 
 ## Installation
@@ -142,7 +142,7 @@ env <- accessCopernicus(vars = "SST", dates = unique(observations$date),
 ```
 
 → [Choosing a data
-source](https://chross22.github.io/datamatch/articles/sources.html#sub-daily-data-and-means-that-are-not-means)
+source](https://camilleross.org/datamatch/articles/sources.html#sub-daily-data-and-means-that-are-not-means)
 covers sub-daily data, and which sources have a real mean to fetch
 rather than a snapshot.
 
@@ -239,9 +239,9 @@ requesting `BOTT` gets the right one either way. Satellite variables
 have no forecast, and asking says so.
 
 → [Choosing a data
-source](https://chross22.github.io/datamatch/articles/sources.html)
-covers the satellite-or-model trade, bottom salinity four ways, and the
-wind record in full.
+source](https://camilleross.org/datamatch/articles/sources.html) covers
+the satellite-or-model trade, bottom salinity four ways, and the wind
+record in full.
 
 ## FVCOM
 
@@ -558,7 +558,7 @@ coarse variable comes out blocky, keep the coarser and you discard
 resolution the fine variables really had.
 
 → [**Working with what comes
-back**](https://chross22.github.io/datamatch/articles/working-with-data.html)
+back**](https://camilleross.org/datamatch/articles/working-with-data.html)
 covers the methods, when each is right, `min_coverage`, and what each
 plot is for.
 
@@ -583,7 +583,7 @@ have no spatial dimension at all: one value describes the whole basin in
 a month, so they tell you about *when*, never about *where*.
 
 → [**Static and basin-scale
-covariates**](https://chross22.github.io/datamatch/articles/covariates.html)
+covariates**](https://camilleross.org/datamatch/articles/covariates.html)
 covers what TPI actually measures, which index to choose and why they
 are not interchangeable, and the `LCR` and `AMOC` caveats.
 
@@ -619,7 +619,7 @@ gives `NA` outside the index’s record, which for `LCR` means anything
 after 2014. Check for both before modelling.
 
 → [**Getting
-started**](https://chross22.github.io/datamatch/articles/datamatch.html)
+started**](https://camilleross.org/datamatch/articles/datamatch.html)
 walks this through end to end.
 
 ## Depositing what you made
@@ -644,7 +644,7 @@ yours to supply; nothing else needs to be. Needs the `emld` package, a
 ## Function reference
 
 The [pkgdown reference
-index](https://chross22.github.io/datamatch/reference/index.html) has a
+index](https://camilleross.org/datamatch/reference/index.html) has a
 page for each export. In brief:
 
 |  |  |
@@ -688,10 +688,10 @@ it works, and warns.
 
 |  |  |
 |----|----|
-| [Getting started](https://chross22.github.io/datamatch/articles/datamatch.html) | observations to a modelling table, end to end |
-| [Choosing a data source](https://chross22.github.io/datamatch/articles/sources.html) | which of the seven to reach for, what changes when you do, error messages, and what to cite |
-| [Working with what comes back](https://chross22.github.io/datamatch/articles/working-with-data.html) | resampling, gap filling, and looking at the data |
-| [Static and basin-scale covariates](https://chross22.github.io/datamatch/articles/covariates.html) | seafloor terrain and climate indices |
+| [Getting started](https://camilleross.org/datamatch/articles/datamatch.html) | observations to a modelling table, end to end |
+| [Choosing a data source](https://camilleross.org/datamatch/articles/sources.html) | which of the seven to reach for, what changes when you do, error messages, and what to cite |
+| [Working with what comes back](https://camilleross.org/datamatch/articles/working-with-data.html) | resampling, gap filling, and looking at the data |
+| [Static and basin-scale covariates](https://camilleross.org/datamatch/articles/covariates.html) | seafloor terrain and climate indices |
 
 ## Related packages
 
@@ -706,7 +706,7 @@ it works, and warns.
 Everything datamatch returns comes from someone else’s data, and the
 obligation to cite travels with the data rather than with this package.
 **Cite whichever products you actually used** — [Choosing a data
-source](https://chross22.github.io/datamatch/articles/sources.html#what-to-cite)
+source](https://camilleross.org/datamatch/articles/sources.html#what-to-cite)
 lists them all with DOIs,
 [`variable_dictionary()`](https://camilleross.org/datamatch/reference/variable_dictionary.md)
 links to each Copernicus product page, and

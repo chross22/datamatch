@@ -80,20 +80,26 @@
 
     
     
-<p>This walks a set of observations from raw positions to a table a
-model can be fitted to, and shows what each step actually returns.</p>
-<p>Every number and figure below is computed when the vignette is built.
-Nothing is downloaded: the covariates are synthetic, generated to look
-like a Gulf of Maine grid with a seasonal cycle and satellite cloud
-gaps. The calls are the ones you would make against real data, so a
-fetch is the only thing to substitute.</p>
+<p>The datamatch package pulls environmental data from selected online
+sources and streamlines the process of matching these data to
+observations. The package includes tools for handling spatial and
+temporal mismatches and resolves projection issues. Any type of grid can
+be used - from regular grids in most sources to the irregular triangular
+mesh in FVCOM.</p>
+<p>Below is an example datamatch workflow. Sea surface temperature and
+mixed-layer depth are pulled from copernicus in 2015 for the
+predetermined bounding box. One nice feature of this package is the
+standardized variable names. For example, each Copernicus data product
+has a product ID and dataset ID. The datamatch package automatically
+converts known covariate acronym strings to the correct products and
+datasets, even as Copernicus and other resources continue to update.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="op">-</span><span class="fl">70</span>, xmax <span class="op">=</span> <span class="op">-</span><span class="fl">66</span>, ymin <span class="op">=</span> <span class="fl">41</span>, ymax <span class="op">=</span> <span class="fl">44</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/accessCopernicus.html">accessCopernicus</a></span><span class="op">(</span>vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SST"</span>, <span class="st">"MLD"</span><span class="op">)</span>, years <span class="op">=</span> <span class="fl">2015</span>, months <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span>
 <span>                    bounding_box <span class="op">=</span> <span class="va">bb</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="../reference/accessCopernicus.html">accessCopernicus()</a></code> returns one row per grid cell per
-time step, as an <code>sf</code> point object:</p>
+time step as an <code>sf</code> point object:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">env</span></span>
 <span><span class="co">#&gt; Simple feature collection with 2652 features and 5 fields</span></span>
@@ -114,19 +120,21 @@ time step, as an <code>sf</code> point object:</p>
 <span><span class="co">#&gt; 9  3.831353 76.69915 2015     1   1    POINT (-68 41)</span></span>
 <span><span class="co">#&gt; 10 3.611061 72.95215 2015     1   1 POINT (-67.75 41)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="look-before-you-model">Look before you model<a class="anchor" aria-label="anchor" href="#look-before-you-model"></a>
+<h2 id="checking-a-download">Checking a download<a class="anchor" aria-label="anchor" href="#checking-a-download"></a>
 </h2>
-<p>Three plots answer the questions worth asking of a download, and each
-returns the data it drew rather than only drawing it.</p>
-<p><code><a href="../reference/plot_env.html">plot_env()</a></code> maps one variable for one time step. This is
-the fastest way to catch a bounding box that landed somewhere
-unintended, or a variable that is entirely <code>NA</code>:</p>
+<p>The package includes three plotting functions for inspecting data
+before they are used. Each one returns the data it drew. The values
+behind a figure are available for further use.</p>
+<p><code><a href="../reference/plot_env.html">plot_env()</a></code> maps one variable for one time step. For
+example, this is the fastest way to catch a bounding box that landed in
+the wrong place. It will also show a variable that came back entirely
+<code>NA</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_env.html">plot_env</a></span><span class="op">(</span><span class="va">env</span>, <span class="st">"SST"</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>MONTH <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="datamatch_files/figure-html/plot-env-1.png" class="r-plt" alt="" width="672"></p>
-<p><code><a href="../reference/plot_series.html">plot_series()</a></code> reduces each step to one number over the
-study area, so the seasonal cycle and its spatial spread are both
-visible:</p>
+<p><code><a href="../reference/plot_series.html">plot_series()</a></code> reduces each time step to a single number
+over the study area. Both the seasonal cycle and the spatial spread
+within each step are shown:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">series</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_series.html">plot_series</a></span><span class="op">(</span><span class="va">env</span>, <span class="st">"SST"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="datamatch_files/figure-html/plot-series-1.png" class="r-plt" alt="" width="672"></p>
@@ -139,36 +147,37 @@ visible:</p>
 <span><span class="co">#&gt; 4      SST    4    04 5.467445 4.3553468 6.525119</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="gaps-are-not-spread-evenly">Gaps are not spread evenly<a class="anchor" aria-label="anchor" href="#gaps-are-not-spread-evenly"></a>
+<h2 id="missing-data">Missing data<a class="anchor" aria-label="anchor" href="#missing-data"></a>
 </h2>
-<p>Satellite variables are missing wherever cloud blocked the view, and
-those gaps cluster in particular seasons. Adding a chlorophyll field
-with realistic winter gaps:</p>
+<p>Satellite variables are missing wherever cloud blocked the view.
+These gaps are concentrated in particular seasons. Here, a chlorophyll
+field is added with realistic winter gaps:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">env</span><span class="op">$</span><span class="va">CHL</span> <span class="op">&lt;-</span> <span class="fl">1.2</span> <span class="op">+</span> <span class="fl">2.4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="op">(</span><span class="va">env</span><span class="op">$</span><span class="va">MONTH</span> <span class="op">-</span> <span class="fl">5</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">winter</span> <span class="op">&lt;-</span> <span class="va">env</span><span class="op">$</span><span class="va">MONTH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">11</span>, <span class="fl">12</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">env</span><span class="op">$</span><span class="va">CHL</span><span class="op">[</span><span class="va">winter</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">winter</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">winter</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.8</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">env</span><span class="op">$</span><span class="va">CHL</span><span class="op">[</span><span class="op">!</span><span class="va">winter</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">winter</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">winter</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></code></pre></div>
-<p><code><a href="../reference/plot_coverage.html">plot_coverage()</a></code> is the one to run before trusting a
-monthly mean:</p>
+<p><code><a href="../reference/plot_coverage.html">plot_coverage()</a></code> reports the fraction of cells carrying a
+value in each time step. It is worth running before a monthly mean is
+used:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_coverage.html">plot_coverage</a></span><span class="op">(</span><span class="va">env</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SST"</span>, <span class="st">"CHL"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="datamatch_files/figure-html/plot-coverage-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coverage</span><span class="op">$</span><span class="va">coverage</span><span class="op">[</span><span class="va">coverage</span><span class="op">$</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"CHL"</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] 0.17 0.24 0.89 0.86 0.92 0.91 0.89 0.89 0.91 0.92 0.20 0.20</span></span></code></pre></div>
-<p>A quarter of the grid in winter and near-complete in summer is
-exactly the shape that decides whether a winter value means
-anything.</p>
+<p>Coverage is near-complete in summer and drops to about a quarter of
+the grid in winter. A winter mean is built from far fewer cells than a
+summer one.</p>
 </div>
 <div class="section level2">
 <h2 id="matching">Matching<a class="anchor" aria-label="anchor" href="#matching"></a>
 </h2>
 <p><code><a href="../reference/matchData.html">matchData()</a></code> joins each observation to the nearest cell
-within the same time period. Some observations here are deliberately
-placed in a month the covariates do not cover, and some outside the
-grid:</p>
+within the same time period. Here, some observations are deliberately
+placed in a month the covariates do not cover and some are outside of
+the bounding box:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">observations</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -189,15 +198,16 @@ grid:</p>
 <span><span class="co">#&gt; 4     6    88 11.291059 22.38248 3.175495</span></span>
 <span><span class="co">#&gt; 5    11     3  4.177107 50.49188       NA</span></span>
 <span><span class="co">#&gt; 6     6    21 11.425503 25.23311       NA</span></span></code></pre></div>
-<p>Every observation comes back, in the same order, with the covariates
-attached. The last one sits well outside the grid and still matched —
-<code><a href="../reference/matchData.html">matchData()</a></code> uses the <em>nearest</em> cell, and nearest has
-no maximum distance. That is worth knowing: an observation far outside
-the study area is joined to the closest edge cell rather than dropped,
-so check your bounding box covers your stations.</p>
-<p>The November observation has <code>NA</code> chlorophyll, because
-that cell was under cloud. That is a real gap rather than a failure, and
-the source of it is worth checking before dropping the row:</p>
+<p>Observation data are returned in their original order with the
+requested covariates attached. The last one sits well outside the grid
+and still matched — <code><a href="../reference/matchData.html">matchData()</a></code> uses the <em>nearest</em>
+cell, which has no maximum distance. For example, an observation far
+outside the study area is joined to the closest edge cell rather than
+dropped. Be sure to check your bounding box covers your stations.</p>
+<p>The November observation has <code>NA</code> chlorophyll because that
+cell was under cloud. This is a real gap in the source data rather than
+a failure of the match. Be sure to check where a missing value came from
+before the row is dropped:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_drop_geometry</a></span><span class="op">(</span><span class="va">matched</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  YEAR MONTH count   SST   MLD   CHL   LON   LAT </span></span>
@@ -206,33 +216,33 @@ the source of it is worth checking before dropping the row:</p>
 <div class="section level2">
 <h2 id="choosing-a-resolution">Choosing a resolution<a class="anchor" aria-label="anchor" href="#choosing-a-resolution"></a>
 </h2>
-<p>Real products do not share a grid. Physics is 0.083°, biogeochemistry
-0.25°, and satellite ocean colour 4 km, so combining them means deciding
-which grid to keep.</p>
-<p>Aggregating is the safe direction, because every value in the result
-summarises values that were really measured:</p>
+<p>Different data products usually do not share a grid. For example,
+Copernicus physics data is 0.083°, biogeochemistry 0.25°, and satellite
+ocean colour 4 km.</p>
+<p>Aggregating to a coarser grid is the safer direction. Every value in
+the result summarises values that were actually measured:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coarse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/upscale_grid.html">upscale_grid</a></span><span class="op">(</span><span class="va">env</span>, to <span class="op">=</span> <span class="fl">0.5</span>, vars <span class="op">=</span> <span class="st">"SST"</span>, min_coverage <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cells_before <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span>, cells_after <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">coarse</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cells_before  cells_after </span></span>
 <span><span class="co">#&gt;          221           48</span></span></code></pre></div>
-<p>Interpolating is the direction to be careful in. It adds cells, not
-information:</p>
+<p>Interpolating to a finer grid should be done with more care. It adds
+cells without adding information:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fine</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/downscale_grid.html">downscale_grid</a></span><span class="op">(</span><span class="va">coarse</span>, to <span class="op">=</span> <span class="fl">0.25</span>, vars <span class="op">=</span> <span class="st">"SST"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># `nearest`, the default, invents no values: every one was already in the source.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">fine</span><span class="op">$</span><span class="va">SST</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">coarse</span><span class="op">$</span><span class="va">SST</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<p><code>bilinear</code> would return a smooth field that looks like a
-finely-resolved measurement and is not, which is why the blunt method is
-the default.</p>
+<p>The <code>bilinear</code> method returns a smooth field that can look
+like a finely resolved measurement when it is not. For that reason
+<code>nearest</code> is the default.</p>
 <div class="section level3">
 <h3 id="partial-coverage-comes-back-na">Partial coverage comes back NA<a class="anchor" aria-label="anchor" href="#partial-coverage-comes-back-na"></a>
 </h3>
-<p>Aggregating chlorophyll over the winter, when most cells are empty,
-is the case <code>min_coverage</code> exists for:</p>
+<p>Aggregating chlorophyll over the winter leaves most cells empty. The
+<code>min_coverage</code> argument exists for that case:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">january</span> <span class="op">&lt;-</span> <span class="va">env</span><span class="op">[</span><span class="va">env</span><span class="op">$</span><span class="va">MONTH</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">]</span></span>
 <span></span>
@@ -243,28 +253,29 @@ is the case <code>min_coverage</code> exists for:</p>
 <span>  reported_with_no_guard    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">loose</span><span class="op">$</span><span class="va">CHL</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; reported_at_half_coverage    reported_with_no_guard </span></span>
 <span><span class="co">#&gt;                         1                        39</span></span></code></pre></div>
-<p>Both numbers are available; only one of them says how much went into
-it. <code>keep_counts = TRUE</code> returns the fraction behind each
-value.</p>
+<p>Both values are returned. Only the stricter one reflects how much
+data went into it. Setting <code>keep_counts = TRUE</code> adds a
+<code>&lt;var&gt;_coverage</code> column. That column gives the fraction
+of source cells that carried a value.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="covariates-that-are-not-gridded">Covariates that are not gridded<a class="anchor" aria-label="anchor" href="#covariates-that-are-not-gridded"></a>
 </h2>
-<p>Two other kinds attach differently. Seafloor terrain is static, so
-the same value goes to every time step at a location:</p>
+<p>Two other kinds of covariate attach differently. Seafloor terrain is
+static. The same value is given to every time step at a location:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bathy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fetch_bathymetry.html">fetch_bathymetry</a></span><span class="op">(</span>bounding_box <span class="op">=</span> <span class="va">bb</span><span class="op">)</span></span>
 <span><span class="va">matched</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/attach_bathymetry.html">attach_bathymetry</a></span><span class="op">(</span><span class="va">matched</span>, <span class="va">bathy</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DEPTH"</span>, <span class="st">"SLOPE"</span>, <span class="st">"TPI"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Climate indices have no spatial dimension at all — one value per
-month describes the whole basin, so every observation in a month
-receives the same number:</p>
+<p>Climate indices have no spatial dimension at all. One value per month
+describes the whole basin. Every observation in that month receives the
+same number:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">matched</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/attach_climate_index.html">attach_climate_index</a></span><span class="op">(</span><span class="va">matched</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NAO"</span>, <span class="st">"AMOC"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>That makes them a different kind of covariate. They carry information
-about <em>when</em>, and none about <em>where</em> within a region
-conditions are better. A model given only indices cannot produce a
-map.</p>
+<p>This makes them a different kind of covariate. They carry information
+about <em>when</em> conditions change. They carry none about
+<em>where</em> within a region those conditions are better. For example,
+a model given only indices cannot produce a map.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/index_dictionary.html">index_dictionary</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"units"</span>, <span class="st">"source"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   name                units                                    source</span></span>
@@ -279,10 +290,9 @@ map.</p>
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
 <ul>
-<li>
-<code><a href="../articles/datamatch.html">vignette("datamatch")</a></code> is this document; the <a href="https://github.com/chross22/datamatch" class="external-link">README</a> covers the same
-ground in more depth, including forecasts, daily data, and gap
-filling.</li>
+<li>The <a href="https://github.com/chross22/datamatch" class="external-link">README</a>
+covers the same ground in more depth, including forecasts, daily data,
+and gap filling.</li>
 <li>
 <code><a href="../reference/variable_dictionary.html">variable_dictionary()</a></code> and
 <code><a href="../reference/index_dictionary.html">index_dictionary()</a></code> list what can be fetched.</li>
