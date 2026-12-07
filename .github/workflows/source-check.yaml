@@ -31,7 +31,7 @@ jobs:
       DATAMATCH_NETWORK_TESTS: "true"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -75,7 +75,7 @@ jobs:
 
       - name: Upload the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: source-check-report
           path: |
@@ -110,7 +110,7 @@ jobs:
         if: >-
           ${{ !cancelled() && steps.catalogs.outcome == 'success' &&
           steps.catalogs.outputs.status != '' }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           CATALOG_STATUS: ${{ steps.catalogs.outputs.status }}
           NETWORK_OUTCOME: ${{ steps.network.outcome }}
