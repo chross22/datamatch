@@ -10,7 +10,7 @@ type: software
 version: 0.3.0
 license: MIT
 repository-code: "https://github.com/chross22/datamatch"
-url: "https://chross22.github.io/datamatch/"
+url: "https://camilleross.org/datamatch/"
 abstract: >-
   Downloads ocean and atmosphere data and joins it to point data in space and
   time, at the downloaded data's own resolution. The join is a general
