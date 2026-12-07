@@ -171,6 +171,27 @@ on the previous code.
   fails to open a different archive most weeks. The workflow now keeps one
   rolling issue, comments on it, and closes it when a run is clean.
 
+## Documentation
+
+* **The documentation site is served from `camilleross.org/datamatch/`.** Pages
+  are published on that domain. The canonical links, sitemap entries and
+  `og:url` tags named `chross22.github.io` instead, a hostname no visitor uses.
+  A search engine read that as two URLs for every page. All of them now name
+  where readers land. The `URL` field in `DESCRIPTION`, `CITATION.cff` and
+  `.zenodo.json` names the same address. The site is themed to match the rest
+  of camilleross.org.
+
+* **The README and `vignette("datamatch")` were rewritten in plainer prose.**
+  No argument, default or returned column changed. The worked example is the
+  same example.
+
+* **The data-citation pointers name a section that exists.** `CITATION.cff`,
+  `inst/CITATION`, the `accessCopernicus()` help page and
+  `vignette("datamatch")` all sent readers to a References section of the
+  README. The README has no such section. The data-product DOIs are listed
+  under "What to cite" in `vignette("sources")`. All four now point there.
+  `citation("datamatch")` no longer prints doubled spaces in its header.
+
 ## Refusals worth knowing about
 
 * **CEFI's seasonal forecast and reforecast cannot be read**, and are refused
@@ -226,43 +247,6 @@ on the previous code.
   Callers relying on `covariate_columns()` to return only measurements should
   filter on `is.numeric()`, as `plot_series()` does.
 
-## New features
-
-* **A date that has not happened yet is refused before anything is fetched.**
-  All five access functions now check the requested days against today, and stop
-  if any are past it. Previously a typo in a year, or a projection window that
-  ran off the end of the record, cost a download attempt per day and then an
-  error from the server about exceeding the dataset coordinates - which named
-  neither the date nor the mistake.
-
-  `mode = "forecast"` keeps its horizon: the analysis-and-forecast products run
-  about ten days past today, and dates inside that are still fetched. The check
-  is on the calendar, not on what a given product has published yet - a
-  reanalysis running months behind the present is a separate problem, and one
-  the lag varies too much between products to guess at.
-
-
-* **`accessHYCOM(archive = "continuous")` reads across the archives.** HYCOM
-  reaches 1994 to September 2024, but only as a reanalysis followed by a chain of
-  shorter operational experiments, and until now that meant one call per archive.
-  `"continuous"` picks an archive per day — the reanalysis wherever it reaches,
-  the earliest-starting operational archive after that — so a single call spans
-  the record.
-
-  It is opt-in, and the default is unchanged, because the seam is real: crossing
-  out of the reanalysis leaves one internally consistent hindcast for the model
-  as it was running at the time, so a step in a series across that date can be
-  the change of run rather than a change in the ocean. The call warns once,
-  naming the day it happens and the archives it used.
-
-  **Provenance is recorded per row** for such a fetch, rather than once for the
-  object, so a value from the operational model never claims to be the
-  reanalysis. `source_of()` reports every run present, and `matchData()` carries
-  the per-row tag into `<var>_source`. A continuous read that never leaves one
-  archive is stamped once, as before.
-
-## Breaking changes
-
 * **`accessCopernicus()` takes its arguments in the same order as the other four
   access functions.** It led with `product_id` and `dataset_id`, where
   `accessFVCOM()`, `accessHYCOM()`, `accessCCMP()` and `accessERDDAP()` all lead
@@ -282,19 +266,52 @@ on the previous code.
 
   A new test file pins the shared order, so the five cannot drift apart again.
 
-## Documentation
+* **`accessEnvDat()` is now `accessCopernicus()`.** The old name dates from when
+  Copernicus was the only source. With five, "access environmental data" reads as
+  though it fetches from all of them, sitting beside `accessFVCOM()`,
+  `accessHYCOM()`, `accessCCMP()` and `accessERDDAP()`, which each say what they
+  read.
 
-* **The README is now a front door rather than a manual.** It had grown to 1,618
-  lines, much of it duplicating the four vignettes. The per-source deep dives,
-  the full reference list and the error-message guide now live in
-  `vignette("sources")`, and the README keeps orientation, installation, a quick
-  start, and a short section per source — 535 lines.
-
-  The documentation guards move with the content: every export is still named in
-  the README, and the citation guards now read the vignettes as well, so a source
-  is still required to be cited somewhere a reader will meet it.
+  `accessEnvDat()` still works and warns, on the same reasoning as the
+  `speciesDat`/`envDat` arguments in `matchData()`: taupatch and any script
+  written against the old name keep working, and their authors find out that the
+  name moved rather than discovering it when the alias is eventually removed.
+  Nothing else changes — the arguments, the result, and the `copernicus:` source
+  tag are all as they were.
 
 ## New features
+
+* **A date that has not happened yet is refused before anything is fetched.**
+  All five access functions now check the requested days against today, and stop
+  if any are past it. Previously a typo in a year, or a projection window that
+  ran off the end of the record, cost a download attempt per day and then an
+  error from the server about exceeding the dataset coordinates - which named
+  neither the date nor the mistake.
+
+  `mode = "forecast"` keeps its horizon: the analysis-and-forecast products run
+  about ten days past today, and dates inside that are still fetched. The check
+  is on the calendar, not on what a given product has published yet - a
+  reanalysis running months behind the present is a separate problem, and one
+  the lag varies too much between products to guess at.
+
+* **`accessHYCOM(archive = "continuous")` reads across the archives.** HYCOM
+  reaches 1994 to September 2024, but only as a reanalysis followed by a chain of
+  shorter operational experiments, and until now that meant one call per archive.
+  `"continuous"` picks an archive per day — the reanalysis wherever it reaches,
+  the earliest-starting operational archive after that — so a single call spans
+  the record.
+
+  It is opt-in, and the default is unchanged, because the seam is real: crossing
+  out of the reanalysis leaves one internally consistent hindcast for the model
+  as it was running at the time, so a step in a series across that date can be
+  the change of run rather than a change in the ocean. The call warns once,
+  naming the day it happens and the archives it used.
+
+  **Provenance is recorded per row** for such a fetch, rather than once for the
+  object, so a value from the operational model never claims to be the
+  reanalysis. `source_of()` reports every run present, and `matchData()` carries
+  the per-row tag into `<var>_source`. A continuous read that never leaves one
+  archive is stamped once, as before.
 
 * **The FVCOM mesh itself, through `fvcom_mesh()`.** `accessFVCOM()` returns
   values at points — nodes for scalars, element centroids for velocities — which
@@ -533,47 +550,6 @@ on the previous code.
 * `variable_dictionary("wind")` filters the catalog to the wind variables, and
   `variable_dataset(frequency = "hourly")` reports which have an hourly dataset.
 
-## Documentation
-
-* **The README is orientation now, and the depth is in vignettes.** It had grown
-  to 11,600 words — a forty-five minute read — because every capability added a
-  section to it. It is now 9,000, and what left went into two new articles
-  rather than being deleted:
-
-  - **Working with what comes back** — resampling between grids and time steps,
-    filling satellite gaps, the four plots, and what `n_workers` actually buys.
-  - **Static and basin-scale covariates** — seafloor terrain and the climate
-    indices, including what TPI measures and why the indices are not
-    interchangeable.
-
-  The deeper parts of "Satellite or model?", "Bottom salinity" and "Downloads
-  run in parallel" moved into the existing articles, each leaving a short
-  summary and a link behind. Four articles now: getting started, choosing a
-  source, working with the result, and the other covariates.
-
-* **A function reference table.** Every export, grouped by what it is for, in
-  one place in the README. That is what the depth moving out required: the
-  README says what each function is and where to read more, rather than
-  explaining every one at length.
-
-* The contents list was rebuilt to match, and every internal link checked — two
-  pointed at sections that had moved to a vignette.
-
-## Breaking changes
-
-* **`accessEnvDat()` is now `accessCopernicus()`.** The old name dates from when
-  Copernicus was the only source. With five, "access environmental data" reads as
-  though it fetches from all of them, sitting beside `accessFVCOM()`,
-  `accessHYCOM()`, `accessCCMP()` and `accessERDDAP()`, which each say what they
-  read.
-
-  `accessEnvDat()` still works and warns, on the same reasoning as the
-  `speciesDat`/`envDat` arguments in `matchData()`: taupatch and any script
-  written against the old name keep working, and their authors find out that the
-  name moved rather than discovering it when the alias is eventually removed.
-  Nothing else changes — the arguments, the result, and the `copernicus:` source
-  tag are all as they were.
-
 ## Bug fixes
 
 * **`upscale_time()` and `downscale_time()` did not record the step they
@@ -605,6 +581,42 @@ on the previous code.
 
   `matchData()`'s own documentation had claimed `obs_month` would be recognised,
   which was never true. It now describes the prefix rule the code implements.
+
+## Documentation
+
+* **The README is now a front door rather than a manual.** It had grown to 1,618
+  lines, much of it duplicating the four vignettes. The per-source deep dives,
+  the full reference list and the error-message guide now live in
+  `vignette("sources")`, and the README keeps orientation, installation, a quick
+  start, and a short section per source — 535 lines.
+
+  The documentation guards move with the content: every export is still named in
+  the README, and the citation guards now read the vignettes as well, so a source
+  is still required to be cited somewhere a reader will meet it.
+
+* **The README is orientation now, and the depth is in vignettes.** It had grown
+  to 11,600 words — a forty-five minute read — because every capability added a
+  section to it. It is now 9,000, and what left went into two new articles
+  rather than being deleted:
+
+  - **Working with what comes back** — resampling between grids and time steps,
+    filling satellite gaps, the four plots, and what `n_workers` actually buys.
+  - **Static and basin-scale covariates** — seafloor terrain and the climate
+    indices, including what TPI measures and why the indices are not
+    interchangeable.
+
+  The deeper parts of "Satellite or model?", "Bottom salinity" and "Downloads
+  run in parallel" moved into the existing articles, each leaving a short
+  summary and a link behind. Four articles now: getting started, choosing a
+  source, working with the result, and the other covariates.
+
+* **A function reference table.** Every export, grouped by what it is for, in
+  one place in the README. That is what the depth moving out required: the
+  README says what each function is and where to read more, rather than
+  explaining every one at length.
+
+* The contents list was rebuilt to match, and every internal link checked — two
+  pointed at sections that had moved to a vignette.
 
 # datamatch 0.1.0
 

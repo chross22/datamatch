@@ -8,6 +8,7 @@ message: >-
 title: "datamatch: Fetch Ocean Data from Several Sources and Match It in Space and Time"
 type: software
 version: 0.3.0
+date-released: "2026-12-07"
 license: MIT
 repository-code: "https://github.com/chross22/datamatch"
 url: "https://camilleross.org/datamatch/"
@@ -40,6 +41,7 @@ keywords:
   - FVCOM
   - CEFI
   - MOM6
+  - CCMP
   - ocean colour
   - satellite remote sensing
   - species distribution modelling
