@@ -1,4 +1,4 @@
-# datamatch: Fetch Ocean Data from Several Sources and Match Spatially and Temporally
+# datamatch: Fetch ocean data from several sources and match spatially and temporally
 
 datamatch pulls ocean and atmosphere data and joins it to point data in
 space and time. The join is general to handle any gridded product —
