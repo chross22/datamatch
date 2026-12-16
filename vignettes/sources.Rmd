@@ -14,7 +14,8 @@ library(datamatch)
 
 datamatch fetches from seven sources and joins any of them to your observations
 the same way. This is about which one to reach for, and what changes when you
-do.
+do. The observations themselves can come from OBIS, described in
+[Observations from OBIS].
 
 Nothing here is downloaded when the vignette is built — the fetches are shown
 but not run, because each needs a network and some need several gigabytes.
@@ -266,6 +267,44 @@ Each source fails differently at the edges of its record — FVCOM after 2013,
 HYCOM after 2015, `LCR` after 2014 — so that last line is worth running before
 fitting anything.
 
+## Observations from OBIS
+
+The seven sources above supply covariates. `accessOBIS()` supplies the other
+side of the join: species occurrence records from the Ocean Biodiversity
+Information System, returned as `sf` points to pass to `matchData()` as `dat`.
+It takes `taxa` where the covariate sources take `vars`, and the same `years`,
+`months`, `bounding_box` and `dates`.
+
+```{r obis, eval = FALSE}
+calanus <- accessOBIS("Calanus finmarchicus", years = 2010, months = 1:12,
+                      bounding_box = bb)
+table(calanus$date_precision)
+
+matched <- matchData(calanus, accessCopernicus(vars = "SST", years = 2010,
+                                               months = 1:12,
+                                               bounding_box = bb))
+```
+
+Three things differ from a covariate fetch.
+
+- **Dates have a precision.** An OBIS record may be dated to an instant, a day,
+  a month, a year or a range. `YEAR`, `MONTH` and `DAY` are filled only as far
+  as the record goes, and `date_precision` says how far that is. A record dated
+  to June 2010 has an `NA` `DAY`: it matches a monthly product and is left
+  unmatched, with a warning, by a daily one. `HOUR` is filled, in UTC, only
+  where `eventDate` states its time zone.
+- **A period means the whole date range.** OBIS's own date filter returns some
+  records whose range reaches outside the request, such as a record dated only
+  to 2005 for a request covering the second half of 2005. Those are removed
+  after download, and the count is reported.
+- **A taxon includes its children.** `"Calanus"` returns every *Calanus*
+  species. `scientificName` is the identification, and `taxon_requested` the
+  query it was returned for.
+
+Records are cached like covariates. OBIS grows as datasets are published, so a
+cached result is OBIS as of the day it was downloaded, which
+`attr(x, "obis_retrieved")` records; `overwrite = TRUE` fetches it again.
+
 ## What to cite
 
 Every source here is somebody else's work, and the obligation to cite travels
@@ -393,6 +432,23 @@ its own — cite the products.
 Say which archive as well as which model — a value from the HYCOM reanalysis and
 one from an operational experiment are not the same run, and `source_of()`
 records exactly that.
+
+### Biological observations
+
+- **OBIS** — OBIS asks for a general citation and a citation of every dataset
+  used (<https://manual.obis.org/citing.html>). The general citation is: OBIS
+  (YEAR) *Ocean Biodiversity Information System*. Intergovernmental
+  Oceanographic Commission of UNESCO. <https://obis.org>. Each record's
+  `dataset_id` names its dataset, whose citation is on its landing page at
+  `https://obis.org/dataset/<dataset_id>`; `unique(x$dataset_id)` lists the
+  datasets a fetch used. OBIS can also mint a DOI for the set of datasets in a
+  subset (<https://obis.org/doi/>). Each record carries its own `license`.
+
+  The system itself is described in Grassle JF (2000). The Ocean
+  Biogeographic Information System (OBIS): an on-line, worldwide atlas for
+  accessing, modeling and mapping marine biological data in a multidimensional
+  geographic context. *Oceanography* **13**(3):5–7.
+  <https://doi.org/10.5670/oceanog.2000.01>
 
 ### Seafloor terrain
 
@@ -655,6 +711,24 @@ lands here too, since the two are indistinguishable from the response.
 The sensor does not carry that suite. SeaWiFS measures no temperature at all;
 only MODIS carries `NFLH`; VIIRSJ2 has no SST yet. The message lists what that
 sensor does carry, and `obdaac_sensors()` has the full table.
+
+**`OBIS does not recognise 'Calanus finmarchicuss'`**
+
+The name is not in WoRMS as written. OBIS matches names exactly, so check the
+spelling and use the accepted name rather than a synonym, or pass the WoRMS
+AphiaID as a number.
+
+**`OBIS holds no records of ... in the bounding box from ...`**
+
+The query ran and OBIS answered that it holds nothing for that taxon, box and
+period. This is not a failed download. When several taxa are requested and only
+some find nothing, it is a warning naming them instead.
+
+**`OBIS request(s) failed`**
+
+A request could not be completed. No partial result is returned, because a
+period missing from the result would look the same as a period with no records.
+The requests that succeeded are cached, so re-running retries only the failures.
 
 **`The download did not return: uo, vo`**
 

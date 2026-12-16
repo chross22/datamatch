@@ -42,6 +42,16 @@ test_that("overwrite is last everywhere", {
   }
 })
 
+test_that("accessOBIS() shares the time and place arguments, with taxa for vars", {
+  # It fetches observations rather than a covariate, so it has no `vars`, but a
+  # reader who knows the other access functions should find the rest where they
+  # expect it.
+  args <- names(formals(accessOBIS))
+  expect_identical(args[1:5],
+                   c("taxa", "years", "months", "bounding_box", "dates"))
+  expect_identical(args[length(args)], "overwrite")
+})
+
 test_that("the pre-0.2.0 argument order is refused rather than misread", {
   # product_id and dataset_id used to come first. A script calling positionally
   # against that order now puts an identifier into `vars`, which would fetch

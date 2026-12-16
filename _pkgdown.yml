@@ -34,6 +34,13 @@ reference:
   - fill_satellite_gaps
   - forecast_variables
 
+- title: Observations
+  desc: >
+    Species occurrence records from OBIS, returned ready to pass to matchData()
+    as `dat`.
+  contents:
+  - accessOBIS
+
 - title: Matching
   desc: >
     The spatiotemporal nearest-feature join, the columns it adds, and where each

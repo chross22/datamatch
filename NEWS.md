@@ -33,6 +33,21 @@
   `~/.netrc` entry for `urs.earthdata.nasa.gov` is the other. The help page says
   where each is looked for.
 
+* **`accessOBIS()` fetches species occurrence records from OBIS.** It is the
+  first source of observations rather than covariates: the result is an `sf`
+  point object to pass to `matchData()` as `dat`. It takes `taxa` (WoRMS names
+  or AphiaIDs) where the covariate sources take `vars`, and otherwise the same
+  `years`, `months`, `bounding_box` and `dates`. It calls the OBIS v3 REST API
+  directly and pages through results of any size. `jsonlite` is added to
+  Suggests for it. `YEAR`, `MONTH` and `DAY` are filled only to the precision a
+  record has, so a record dated to a month has an `NA` `DAY` rather than an
+  invented one; `HOUR` is filled, in UTC, only where `eventDate` states its time
+  zone. OBIS's date filter returns some records whose date range reaches outside
+  the request, and those are removed with a count. A taxon OBIS does not know is
+  an error. A query that finds nothing is reported by name, and is an error when
+  every taxon finds nothing. A failed request is always an error rather than a
+  smaller result.
+
 * **A failed Earthdata login is reported as one.** NASA answers an
   unauthenticated request with **HTTP 200 and the login page** rather than a
   401. A download that trusts the status code writes nine kilobytes of HTML into
