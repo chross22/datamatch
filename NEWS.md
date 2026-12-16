@@ -201,8 +201,10 @@ on the previous code.
 * **The data-citation pointers name a section that exists.** `CITATION.cff`,
   `inst/CITATION`, the `accessCopernicus()` help page and
   `vignette("datamatch")` all sent readers to a References section of the
-  README. The README has no such section. The data-product DOIs are listed under
-  "What to cite" in `vignette("sources")`. All four now point there.
+  README. The README has no such section. The data-product DOIs now have an
+  article of their own, `vignette("citing")`
+  (<https://camilleross.org/datamatch/articles/citing.html>), split out of
+  `vignette("sources")`. All four now point there.
   `citation("datamatch")` no longer prints doubled spaces in its header.
 
 ## Refusals worth knowing about

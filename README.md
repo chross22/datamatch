@@ -14,6 +14,8 @@ e.g., species observations, survey stations, tag positions. The package
 also covers regridding, gap filling, seafloor terrain, and basin-scale
 climate indices.
 
+![Two panels. Left: Copernicus sea surface temperature for the western Gulf of Maine, August 2020, on its 1/12-degree grid, with example stations as open circles. Right: the same stations coloured by the temperature matchData() gave each one.](man/figures/datamatch-example.png)
+
 Seven sources sit behind one interface, sharing one set of variable
 names:
 
@@ -634,7 +636,8 @@ and `product_url()` for Copernicus, and `fvcom_variables()`,
 |  |  |
 |----|----|
 | [Getting started](https://camilleross.org/datamatch/articles/datamatch.html) | observations to a modelling table, end to end |
-| [Choosing a data source](https://camilleross.org/datamatch/articles/sources.html) | which of the seven to reach for, what changes when you do, error messages, and what to cite |
+| [Choosing a data source](https://camilleross.org/datamatch/articles/sources.html) | which of the seven to reach for, what changes when you do, and error messages |
+| [What to cite](https://camilleross.org/datamatch/articles/citing.html) | the DOI and citation form for every data source and the software underneath |
 | [Working with what comes back](https://camilleross.org/datamatch/articles/working-with-data.html) | resampling, gap filling, and looking at the data |
 | [Static and basin-scale covariates](https://camilleross.org/datamatch/articles/covariates.html) | seafloor terrain and climate indices |
 
@@ -648,8 +651,8 @@ and `product_url()` for Copernicus, and `fvcom_variables()`,
 
 Everything datamatch returns comes from someone else’s data, and the
 obligation to cite travels with the data rather than with this package.
-**Cite whichever products you actually used** — [Choosing a data
-source](https://camilleross.org/datamatch/articles/sources.html#what-to-cite)
+**Cite whichever products you actually used** — [What to
+cite](https://camilleross.org/datamatch/articles/citing.html)
 lists them all with DOIs, `variable_dictionary()` links to each
 Copernicus product page, and `index_dictionary()`, `fvcom_archives()`,
 `hycom_archives()`, `cefi_archives()`, `ccmp_versions()` and

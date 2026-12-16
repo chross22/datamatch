@@ -213,6 +213,5 @@ as.data.frame(index_dictionary())[c("name", "units", "source")]
 - The [README](https://github.com/chross22/datamatch) covers the same ground in
   more depth, including forecasts, daily data, and gap filling.
 - `variable_dictionary()` and `index_dictionary()` list what can be fetched.
-- The [What to cite](sources.html#what-to-cite) section of *Choosing a data
-  source* lists the DOI for every data source, since the obligation to cite
-  travels with the data.
+- [What to cite](citing.html) lists the DOI for every data source, since the
+  obligation to cite travels with the data.
