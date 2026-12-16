@@ -8,8 +8,8 @@ source_of(x)
 }
 \arguments{
 \item{x}{an object from \code{\link[=accessCopernicus]{accessCopernicus()}}, \code{\link[=accessFVCOM]{accessFVCOM()}},
-\code{\link[=accessHYCOM]{accessHYCOM()}}, \code{\link[=accessCEFI]{accessCEFI()}}, \code{\link[=accessCCMP]{accessCCMP()}}, \code{\link[=accessERDDAP]{accessERDDAP()}} or
-\code{\link[=accessOBDAAC]{accessOBDAAC()}}}
+\code{\link[=accessHYCOM]{accessHYCOM()}}, \code{\link[=accessCEFI]{accessCEFI()}}, \code{\link[=accessCCMP]{accessCCMP()}}, \code{\link[=accessERDDAP]{accessERDDAP()}},
+\code{\link[=accessOBDAAC]{accessOBDAAC()}} or \code{\link[=accessOBIS]{accessOBIS()}}}
 }
 \value{
 \if{html}{\out{<char>}} the source tag, or \code{NA} if the object carries none — which is
@@ -19,7 +19,7 @@ the case for anything built by hand or produced before this was recorded
 Every access function stamps its result with where the values came from, and
 this reads it back. The tag is short and stable — \code{"copernicus:..."},
 \code{"fvcom:GOM3"}, \code{"hycom:GLBv53X"}, \code{"cefi:NWA12-hindcast-r20250715"},
-\code{"ccmp:v03.1"}, \code{"erddap:MUR"}, \code{"obdaac:MODISA-4km"} — naming the source and
+\code{"ccmp:v03.1"}, \code{"erddap:MUR"}, \code{"obdaac:MODISA-4km"}, \code{"obis:v3"} — naming the source and
 the particular archive, release or dataset within it.
 }
 \section{Why this exists}{

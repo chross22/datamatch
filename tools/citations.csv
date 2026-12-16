@@ -31,8 +31,14 @@ datamarinecopernicuseub,,https://data.marine.copernicus.eu/register,,,,,,,url,Ge
 datamarinecopernicuseuc,,https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
 datamarinecopernicuseud,,https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
 datamarinecopernicuseue,,https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_BGC_001_029/description,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
-helpmarinecopernicuseu,,https://help.marine.copernicus.eu/en/articles/4444611-how-to-cite-copernicus-marine-products-and-services,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+helpmarinecopernicuseu,,https://help.marine.copernicus.eu/en/articles/4444611-citing-copernicus-marine-products-and-services,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
 toolboxdocsmarinecopernicuseu,,https://toolbox-docs.marine.copernicus.eu/,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
 wwwcpcncepnoaagovc,,https://www.cpc.ncep.noaa.gov/,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
 pslnoaagovc,,https://psl.noaa.gov/data/climateindices/,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
 marinecopernicuseu,,https://marine.copernicus.eu/access-data/,,,,,,,url,Generated from a scanned URL - fill in the fields by hand
+grassle2000,10.5670/oceanog.2000.01,,Grassle,2000,"The Ocean Biogeographic Information System (OBIS): An On-line, Worldwide Atlas for Accessing, Modeling and Mapping Marine Biological Data in a Multidimensional Geographic Context",Oceanography,13,5-7,crossref,
+obisorg,,https://obis.org,OBIS,,Ocean Biodiversity Information System,Intergovernmental Oceanographic Commission of UNESCO,,,url,General OBIS citation; OBIS asks that the year of access be given and that each dataset used be cited as well
+manualobisorg,,https://manual.obis.org/citing.html,OBIS,,Citing OBIS Data,The OBIS manual,,,url,How OBIS asks to be cited
+obisorgdoi,,https://obis.org/doi/,OBIS,,Obtain a DOI for an OBIS data subset,Ocean Biodiversity Information System,,,url,
+apiobisorg,,https://api.obis.org/v3/,OBIS,,OBIS API v3,Ocean Biodiversity Information System,,,url,The API accessOBIS() calls
+wwwmarinespeciesorg,,https://www.marinespecies.org,WoRMS Editorial Board,,World Register of Marine Species,,,,url,Named in accessOBIS() errors as where taxon names are matched

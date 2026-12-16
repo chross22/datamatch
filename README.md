@@ -14,6 +14,8 @@ e.g., species observations, survey stations, tag positions. The package
 also covers regridding, gap filling, seafloor terrain, and basin-scale
 climate indices.
 
+![Two panels. Left: Copernicus sea surface temperature for the western Gulf of Maine, August 2020, on its 1/12-degree grid, with example stations as open circles. Right: the same stations coloured by the temperature matchData() gave each one.](man/figures/datamatch-example.png)
+
 Seven sources sit behind one interface, sharing one set of variable
 names:
 
@@ -447,6 +449,26 @@ tropics a daily `CHL` is mostly cloud. Use `frequency = "monthly"`, or
 > Where a long consistent record matters more than any one sensor, the
 > Copernicus-GlobColour entries are multi-sensor and built for that.
 
+## Observations from OBIS
+
+`accessOBIS()` fetches species occurrence records from the Ocean
+Biodiversity Information System. It is the other side of the join: the
+result goes to `matchData()` as `dat`, and any covariate source above as
+`source`.
+
+``` r
+calanus <- accessOBIS("Calanus finmarchicus", years = 2010, months = 6:8,
+                      bounding_box = bb)
+matched <- matchData(calanus, accessERDDAP(vars = "SST", years = 2010,
+                                           months = 6:8, bounding_box = bb))
+```
+
+A taxon is a WoRMS name or AphiaID, and includes every taxon below it.
+**No day is invented for a record dated only to a month or a year**: its
+`DAY` is `NA`, `date_precision` says why, and a daily match leaves it
+unmatched with a warning. A query that finds nothing says so by name.
+Cite OBIS and each dataset used; `?accessOBIS` gives the form.
+
 ## Matching
 
 `matchData(dat, source)` joins each row of `dat` to the nearest feature
@@ -591,6 +613,7 @@ page for each export. In brief:
 |  |  |
 |----|----|
 | **Fetching** | `accessCopernicus()`, `accessFVCOM()`, `accessHYCOM()`, `accessCEFI()`, `accessCCMP()`, `accessERDDAP()`, `accessOBDAAC()` |
+| **Observations** | `accessOBIS()` |
 | **Matching** | `matchData()`, `source_of()`, `write_eml()`, `covariate_columns()` |
 | **Resampling** | `upscale_grid()`, `downscale_grid()`, `upscale_time()`, `downscale_time()`, `grid_resolution()`, `fill_satellite_gaps()` |
 | **Plotting** | `plot_env()`, `plot_coverage()`, `plot_series()`, `plot_matched()`, `plot_mesh()` |
@@ -613,7 +636,8 @@ and `product_url()` for Copernicus, and `fvcom_variables()`,
 |  |  |
 |----|----|
 | [Getting started](https://camilleross.org/datamatch/articles/datamatch.html) | observations to a modelling table, end to end |
-| [Choosing a data source](https://camilleross.org/datamatch/articles/sources.html) | which of the seven to reach for, what changes when you do, error messages, and what to cite |
+| [Choosing a data source](https://camilleross.org/datamatch/articles/sources.html) | which of the seven to reach for, what changes when you do, and error messages |
+| [What to cite](https://camilleross.org/datamatch/articles/citing.html) | the DOI and citation form for every data source and the software underneath |
 | [Working with what comes back](https://camilleross.org/datamatch/articles/working-with-data.html) | resampling, gap filling, and looking at the data |
 | [Static and basin-scale covariates](https://camilleross.org/datamatch/articles/covariates.html) | seafloor terrain and climate indices |
 
@@ -627,12 +651,14 @@ and `product_url()` for Copernicus, and `fvcom_variables()`,
 
 Everything datamatch returns comes from someone else’s data, and the
 obligation to cite travels with the data rather than with this package.
-**Cite whichever products you actually used** — [Choosing a data
-source](https://camilleross.org/datamatch/articles/sources.html#what-to-cite)
+**Cite whichever products you actually used** — [What to
+cite](https://camilleross.org/datamatch/articles/citing.html)
 lists them all with DOIs, `variable_dictionary()` links to each
 Copernicus product page, and `index_dictionary()`, `fvcom_archives()`,
 `hycom_archives()`, `cefi_archives()`, `ccmp_versions()` and
-`obdaac_sensors()` carry their references at runtime.
+`obdaac_sensors()` carry their references at runtime. OBIS records carry
+a `dataset_id` naming the dataset each came from, and each of those
+datasets is owed a citation.
 
 ``` r
 citation("datamatch")

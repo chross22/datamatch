@@ -22,7 +22,9 @@ Description: Downloads ocean and atmosphere data and joins it to point data in
     high-resolution satellite sea surface temperature and chlorophyll; and the
     NASA Ocean Biology DAAC
     (<https://oceancolor.gsfc.nasa.gov/>) for the satellite ocean colour record
-    from 1997 onward, which needs an Earthdata Login. Variables are requested
+    from 1997 onward, which needs an Earthdata Login. Species occurrence
+    records can be fetched from the Ocean Biodiversity Information System
+    (<https://obis.org>) as the observations to match. Variables are requested
     by familiar names such as 'SST' rather than product-specific codes, over
     monthly, daily, named-date or sub-daily steps, in parallel and cached. Also
     provides spatial and temporal resampling for combining products of different
@@ -51,6 +53,7 @@ Suggests:
     marmap,
     ncdf4,
     emld,
+    jsonlite,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0),

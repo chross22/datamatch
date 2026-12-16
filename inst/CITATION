@@ -1,7 +1,7 @@
 citHeader(
   "Cite the package for the implementation. The data products a given run",
-  "fetches carry their own citations - see the 'What to cite' section of",
-  "vignette(\"sources\", package = \"datamatch\"), and each function's",
+  "fetches carry their own citations - see",
+  "vignette(\"citing\", package = \"datamatch\"), and each function's",
   "own help page."
 )
 

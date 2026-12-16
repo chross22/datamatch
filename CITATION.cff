@@ -2,12 +2,13 @@ cff-version: 1.2.0
 message: >-
   If you use this software, please cite it using the metadata below. The data
   products a given run fetches carry their own citations, which are separate
-  and also required - see the 'What to cite' section of the 'Choosing a data
-  source' vignette (https://camilleross.org/datamatch/articles/sources.html#what-to-cite),
+  and also required - see the 'What to cite'
+  vignette (https://camilleross.org/datamatch/articles/citing.html),
   and the reference field each source catalog carries at runtime.
 title: "datamatch: Fetch Ocean Data from Several Sources and Match It in Space and Time"
 type: software
 version: 0.3.0
+date-released: "2026-12-07"
 license: MIT
 repository-code: "https://github.com/chross22/datamatch"
 url: "https://camilleross.org/datamatch/"
@@ -40,6 +41,7 @@ keywords:
   - FVCOM
   - CEFI
   - MOM6
+  - CCMP
   - ocean colour
   - satellite remote sensing
   - species distribution modelling
