@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# datamatch: Fetch Ocean Data from Several Sources and Match Spatially and Temporally
+# datamatch: Fetch ocean data from several sources and match spatially and temporally
 
 <!-- badges: start -->
 
