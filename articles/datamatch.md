@@ -277,7 +277,6 @@ as.data.frame(index_dictionary())[c("name", "units", "source")]
   and
   [`index_dictionary()`](https://camilleross.org/datamatch/reference/index_dictionary.md)
   list what can be fetched.
-- The [What to
-  cite](https://camilleross.org/datamatch/articles/sources.html#what-to-cite)
-  section of *Choosing a data source* lists the DOI for every data
-  source, since the obligation to cite travels with the data.
+- [What to cite](https://camilleross.org/datamatch/articles/citing.md)
+  lists the DOI for every data source, since the obligation to cite
+  travels with the data.

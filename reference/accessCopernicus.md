@@ -121,8 +121,8 @@ with an access date.
 [`variable_dataset()`](https://camilleross.org/datamatch/reference/variable_dataset.md)
 says which product a variable came from, and
 [`product_url()`](https://camilleross.org/datamatch/reference/product_url.md)
-links to its page. The "What to cite" section of
-[`vignette("sources", package = "datamatch")`](https://camilleross.org/datamatch/articles/sources.md)
+links to its page.
+[`vignette("citing", package = "datamatch")`](https://camilleross.org/datamatch/articles/citing.md)
 lists every DOI.
 
 Because the catalog knows which product and dataset holds each variable,

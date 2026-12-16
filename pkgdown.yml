@@ -2,11 +2,12 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  citing: citing.html
   covariates: covariates.html
   datamatch: datamatch.html
   sources: sources.html
   working-with-data: working-with-data.html
-last_built: 2026-12-16T15:28Z
+last_built: 2026-12-16T19:17Z
 urls:
   reference: https://camilleross.org/datamatch/reference
   article: https://camilleross.org/datamatch/articles

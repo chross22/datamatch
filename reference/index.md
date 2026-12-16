@@ -28,6 +28,14 @@ is and is not good for.
 - [`forecast_variables()`](https://camilleross.org/datamatch/reference/forecast_variables.md)
   : Forecast equivalents of the catalog variables
 
+## Observations
+
+Species occurrence records from OBIS, returned ready to pass to
+matchData() as `dat`.
+
+- [`accessOBIS()`](https://camilleross.org/datamatch/reference/accessOBIS.md)
+  : Access species occurrence records from OBIS
+
 ## Matching
 
 The spatiotemporal nearest-feature join, the columns it adds, and where

@@ -4,8 +4,8 @@ Every access function stamps its result with where the values came from,
 and this reads it back. The tag is short and stable —
 `"copernicus:..."`, `"fvcom:GOM3"`, `"hycom:GLBv53X"`,
 `"cefi:NWA12-hindcast-r20250715"`, `"ccmp:v03.1"`, `"erddap:MUR"`,
-`"obdaac:MODISA-4km"` — naming the source and the particular archive,
-release or dataset within it.
+`"obdaac:MODISA-4km"`, `"obis:v3"` — naming the source and the
+particular archive, release or dataset within it.
 
 ## Usage
 
@@ -23,9 +23,10 @@ source_of(x)
   [`accessHYCOM()`](https://camilleross.org/datamatch/reference/accessHYCOM.md),
   [`accessCEFI()`](https://camilleross.org/datamatch/reference/accessCEFI.md),
   [`accessCCMP()`](https://camilleross.org/datamatch/reference/accessCCMP.md),
-  [`accessERDDAP()`](https://camilleross.org/datamatch/reference/accessERDDAP.md)
-  or
+  [`accessERDDAP()`](https://camilleross.org/datamatch/reference/accessERDDAP.md),
   [`accessOBDAAC()`](https://camilleross.org/datamatch/reference/accessOBDAAC.md)
+  or
+  [`accessOBIS()`](https://camilleross.org/datamatch/reference/accessOBIS.md)
 
 ## Value
 

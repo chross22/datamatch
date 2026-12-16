@@ -10,3 +10,4 @@
   back](https://camilleross.org/datamatch/articles/working-with-data.md):
 - [Static and basin-scale
   covariates](https://camilleross.org/datamatch/articles/covariates.md):
+- [What to cite](https://camilleross.org/datamatch/articles/citing.md):
