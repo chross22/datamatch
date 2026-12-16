@@ -25,7 +25,7 @@ and time. The join is general to handle any gridded product — e.g., species
 observations, survey stations, tag positions. The package also covers
 regridding, gap filling, seafloor terrain, and basin-scale climate indices.
 
-![Two panels. Left: Copernicus sea surface temperature for the western Gulf of Maine, August 2020, on its 1/12-degree grid, with example stations as open circles. Right: the same stations coloured by the temperature matchData() gave each one.](man/figures/datamatch-example.png)
+<img src="man/figures/datamatch-example.png" width="100%" alt="Two panels. Left: Copernicus sea surface temperature for the western Gulf of Maine, August 2020, on its 1/12-degree grid, with example stations as open circles. Right: the same stations coloured by the temperature matchData() gave each one." />
 
 Seven sources sit behind one interface, sharing one set of variable names:
 
@@ -600,17 +600,32 @@ catalog functions return lists and are what to write code against —
   (gradients, FTLE/FSLE, front and isobath distances, lags, integrals) computed
   from what `accessCopernicus()` returns
 
-## Citing
+## References
 
-Everything datamatch returns comes from someone else's data, and the obligation
-to cite travels with the data rather than with this package. **Cite whichever
-products you actually used** — [What to
-cite](https://camilleross.org/datamatch/articles/citing.html)
-lists them all with DOIs, `variable_dictionary()` links to each Copernicus
-product page, and `index_dictionary()`, `fvcom_archives()`, `hycom_archives()`,
-`cefi_archives()`, `ccmp_versions()` and `obdaac_sensors()` carry their
-references at runtime. OBIS records carry a `dataset_id` naming the dataset
-each came from, and each of those datasets is owed a citation.
+Everything datamatch returns comes from someone else's data, and the
+obligation to cite travels with the data rather than with this package. The
+full list of data products, the papers behind each model and satellite
+record, and the software underneath is in the [What to
+cite](https://camilleross.org/datamatch/articles/citing.html) article. Each
+function's own `?help` carries the references relevant to it, and
+`index_dictionary()`, `fvcom_archives()`, `hycom_archives()`, `cefi_archives()`,
+`ccmp_versions()` and `obdaac_sensors()` carry theirs at runtime.
+`variable_dictionary()` links to each Copernicus product page.
+
+A scheduled workflow re-checks these each quarter, confirming that every DOI is
+still registered and every cited link still resolves. It opens an issue rather
+than trying to fix anything. Choosing the right replacement reference is a
+judgement rather than a lookup.
+
+### Citing datamatch
+
+The [What to cite](https://camilleross.org/datamatch/articles/citing.html)
+article lists, source by source, the DOI or citation form for each product, and
+the software citations that go with them. **Cite whichever products you
+actually fetched from.** `source_of()` says which source and archive each
+column came from. OBIS records carry a `dataset_id` naming the dataset each
+came from, and each of those datasets is owed a citation as well.
+`citation("datamatch")` gives the current form for the package itself:
 
 ```r
 citation("datamatch")
