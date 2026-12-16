@@ -40,5 +40,5 @@ grassle2000,10.5670/oceanog.2000.01,,Grassle,2000,"The Ocean Biogeographic Infor
 obisorg,,https://obis.org,OBIS,,Ocean Biodiversity Information System,Intergovernmental Oceanographic Commission of UNESCO,,,url,General OBIS citation; OBIS asks that the year of access be given and that each dataset used be cited as well
 manualobisorg,,https://manual.obis.org/citing.html,OBIS,,Citing OBIS Data,The OBIS manual,,,url,How OBIS asks to be cited
 obisorgdoi,,https://obis.org/doi/,OBIS,,Obtain a DOI for an OBIS data subset,Ocean Biodiversity Information System,,,url,
-apiobisorg,,https://api.obis.org/v3,OBIS,,OBIS API v3,Ocean Biodiversity Information System,,,url,The API accessOBIS() calls
+apiobisorg,,https://api.obis.org/v3/,OBIS,,OBIS API v3,Ocean Biodiversity Information System,,,url,The API accessOBIS() calls
 wwwmarinespeciesorg,,https://www.marinespecies.org,WoRMS Editorial Board,,World Register of Marine Species,,,,url,Named in accessOBIS() errors as where taxon names are matched
