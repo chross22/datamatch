@@ -591,11 +591,14 @@ cefi_experiments <- function() {
 #' }
 #' @seealso [cefi_variables()], [cefi_archives()], [cefi_archive()],
 #'   [accessCopernicus()] for a global reanalysis to compare against
+#' @inheritParams fetching-at-points
 #' @export
 accessCEFI <- function(vars, years = NULL, months = NULL, bounding_box,
                        dates = NULL, frequency = c("monthly", "daily"),
                        experiment = "hindcast", init = NULL, member = NULL,
-                       release = "latest", archive = NULL, overwrite = FALSE) {
+                       release = "latest", archive = NULL, points = NULL,
+                       tile = 1, buffer = 0.25, overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   frequency <- match.arg(frequency)
 
   if (is.null(archive)) {

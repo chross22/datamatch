@@ -617,10 +617,13 @@ fvcom_read_variable <- function(handle, entry, step, layers, keep) {
 #' @seealso [fvcom_variables()] for what can be read, [accessCopernicus()],
 #'   [accessHYCOM()], [accessCCMP()] and [accessERDDAP()] for the other sources,
 #'   [matchData()] for joining any of them to observations
+#' @inheritParams fetching-at-points
 #' @export
 accessFVCOM <- function(vars, years = NULL, months = NULL, bounding_box,
                         dates = NULL, frequency = c("daily", "hourly"),
-                        hour = 12L, archive = "GOM3", overwrite = FALSE) {
+                        hour = 12L, archive = "GOM3", points = NULL, tile = 1,
+                        buffer = 0.25, overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   frequency_given <- !missing(frequency)
   frequency <- match.arg(frequency)
   # `archive` is either the name of a built-in or a spec from fvcom_archive(),

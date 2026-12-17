@@ -2,6 +2,20 @@
 
 ## New features
 
+* **Every access function takes `points`.** Give an `sf` of points, or a
+  data frame of `lon`/`lat` with a date or `YEAR`/`MONTH`/`DAY` columns, in
+  place of `bounding_box` and `years`/`months`/`dates`. The points are grouped
+  into lon/lat tiles (`tile`, 1 degree by default). Each tile is fetched alone,
+  in a box padded by `buffer` degrees, for only the days (or months) its points
+  fall in. The result is the points with the matched columns, through
+  `matchData()`, one row per point in the order given. Points with no times
+  can be given `dates`, and are matched at each.
+
+  A point with no position or no usable time is kept with `NA` and counted in a
+  warning. A point nearer the edge of its box than to the nearest cell in it is
+  also counted in a warning, since a nearer cell outside the box may exist.
+  See `?fetching-at-points`.
+
 * **Two new sources: `accessCEFI()` and `accessOBDAAC()`.** Seven sources now
   sit behind one interface. Each of the two is here for something the other five
   do not do.

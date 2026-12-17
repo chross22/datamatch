@@ -40,6 +40,7 @@ reference:
     value came from.
   contents:
   - matchData
+  - fetching-at-points
   - covariate_columns
   - source_of
   - write_eml

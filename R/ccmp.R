@@ -236,10 +236,13 @@ download_ccmp_day <- function(spec, day, destination) {
 #' }
 #' @seealso [ccmp_variables()], [accessCopernicus()] for the Copernicus wind, which
 #'   carries stress
+#' @inheritParams fetching-at-points
 #' @export
 accessCCMP <- function(vars, years = NULL, months = NULL, bounding_box,
                        dates = NULL, frequency = c("daily", "6hourly"),
-                       hour = 12L, version = "v03.1", overwrite = FALSE) {
+                       hour = 12L, version = "v03.1", points = NULL, tile = 1,
+                       buffer = 0.25, overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   frequency <- match.arg(frequency)
 
   versions <- ccmp_versions()

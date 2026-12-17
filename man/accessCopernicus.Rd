@@ -16,6 +16,9 @@ accessCopernicus(
   product_id = NULL,
   dataset_id = NULL,
   n_workers = 4,
+  points = NULL,
+  tile = 1,
+  buffer = 0.25,
   overwrite = FALSE
 )
 }
@@ -61,6 +64,19 @@ Marine Data Store. Optional when \code{vars} are catalog names.}
 \item{n_workers}{\if{html}{\out{<integer>}} how many days to download at once. See the
 Downloading in parallel section. Use \code{n_workers = 1} to download one day at
 a time.}
+
+\item{points}{\if{html}{\out{<sf object or data frame>}} points to fetch at and match to,
+instead of \code{bounding_box}, \code{years}, \code{months}: see \link{fetching-at-points}.
+\code{dates} is used with \code{points} only when the points carry no times of
+their own. The function then returns the points with the matched columns,
+not the grid.}
+
+\item{tile}{\if{html}{\out{<numeric>}} with \code{points}: the side, in degrees, of the lon/lat
+tiles the points are grouped into, one fetch per occupied tile. \code{Inf}
+fetches one box around all of them.}
+
+\item{buffer}{\if{html}{\out{<numeric>}} with \code{points}: degrees added to every side of each
+tile's box, so the nearest grid cell is inside it.}
 
 \item{overwrite}{\if{html}{\out{<logical>}} whether or not to overwrite the data if it exists locally}
 }

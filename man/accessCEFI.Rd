@@ -16,6 +16,9 @@ accessCEFI(
   member = NULL,
   release = "latest",
   archive = NULL,
+  points = NULL,
+  tile = 1,
+  buffer = 0.25,
   overwrite = FALSE
 )
 }
@@ -51,6 +54,19 @@ tag.}
 
 \item{archive}{a spec from \code{\link[=cefi_archive]{cefi_archive()}}, to read a domain this package
 does not ship. Overrides \code{experiment}, \code{frequency} and \code{release}.}
+
+\item{points}{\if{html}{\out{<sf object or data frame>}} points to fetch at and match to,
+instead of \code{bounding_box}, \code{years}, \code{months}: see \link{fetching-at-points}.
+\code{dates} is used with \code{points} only when the points carry no times of
+their own. The function then returns the points with the matched columns,
+not the grid.}
+
+\item{tile}{\if{html}{\out{<numeric>}} with \code{points}: the side, in degrees, of the lon/lat
+tiles the points are grouped into, one fetch per occupied tile. \code{Inf}
+fetches one box around all of them.}
+
+\item{buffer}{\if{html}{\out{<numeric>}} with \code{points}: degrees added to every side of each
+tile's box, so the nearest grid cell is inside it.}
 
 \item{overwrite}{\if{html}{\out{<logical>}} re-read time steps already cached}
 }
