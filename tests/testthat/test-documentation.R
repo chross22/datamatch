@@ -157,6 +157,11 @@ test_that("every data source the package uses is cited in the documentation", {
                 info = paste("DOI missing from README and vignettes:", doi))
   }
 
+  # OBIS asks for a general citation as well as one per dataset.
+  expect_match(readme, "10.5670/oceanog.2000.01", fixed = TRUE)
+  expect_match(readme, "Ocean Biodiversity Information System", fixed = TRUE)
+  expect_match(readme, "https://manual.obis.org/citing.html", fixed = TRUE)
+
   # The operational indices have no paper, so the provider is the credit.
   expect_match(readme, "Climate Prediction Center")
   expect_match(readme, "Physical Sciences Laboratory")

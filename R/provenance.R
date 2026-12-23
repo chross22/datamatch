@@ -3,7 +3,7 @@
 #' Every access function stamps its result with where the values came from, and
 #' this reads it back. The tag is short and stable — `"copernicus:..."`,
 #' `"fvcom:GOM3"`, `"hycom:GLBv53X"`, `"cefi:NWA12-hindcast-r20250715"`,
-#' `"ccmp:v03.1"`, `"erddap:MUR"`, `"obdaac:MODISA-4km"` — naming the source and
+#' `"ccmp:v03.1"`, `"erddap:MUR"`, `"obdaac:MODISA-4km"`, `"obis:v3"` — naming the source and
 #' the particular archive, release or dataset within it.
 #'
 #' @section Why this exists:
@@ -26,8 +26,8 @@
 #' most: which model the value came from at all.
 #'
 #' @param x an object from [accessCopernicus()], [accessFVCOM()],
-#'   [accessHYCOM()], [accessCEFI()], [accessCCMP()], [accessERDDAP()] or
-#'   [accessOBDAAC()]
+#'   [accessHYCOM()], [accessCEFI()], [accessCCMP()], [accessERDDAP()],
+#'   [accessOBDAAC()] or [accessOBIS()]
 #' @return <char> the source tag, or `NA` if the object carries none — which is
 #'   the case for anything built by hand or produced before this was recorded
 #' @examples

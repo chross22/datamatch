@@ -46,6 +46,10 @@ test_that("every access function refuses a future date before fetching", {
                "have not happened yet")
   expect_error(accessERDDAP(vars = "SST", dates = future_date, bounding_box = bb),
                "have not happened yet")
+  skip_if_not_installed("jsonlite")
+  expect_error(accessOBIS("Calanus finmarchicus", dates = future_date,
+                          bounding_box = bb),
+               "have not happened yet")
 })
 
 test_that("a future year/month window is refused too, not just explicit dates", {
