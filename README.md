@@ -496,6 +496,29 @@ overwritten.
 > The arguments used to be `speciesDat` and `envDat`. Those still work
 > and warn; they will be removed in a later version.
 
+### Fetching at points
+
+Every access function also takes `points`: an `sf` of points, or a data
+frame with `lon`/`lat` and a date (or `YEAR`/`MONTH`/`DAY`) column. The
+box and the dates are then taken from the points, each lon/lat `tile` of
+them is fetched for only its own days, and what comes back is the points
+with the matched columns, not the grid:
+
+``` r
+stations <- data.frame(lon = c(-69.5, -67.2), lat = c(43.1, 42.4),
+                       date = as.Date(c("2010-06-15", "2010-08-02")))
+accessHYCOM(vars = c("BOTT", "BOTS"), points = stations)
+```
+
+`?fetching-at-points` covers the inputs it reads, how the boxes are
+chosen, and the warning given when `buffer` may be too small to reach
+the nearest cell.
+
+`extract_at_points(stations, "hycom", vars = "BOTT")` returns the same
+values with the source chosen by name, for code that loops over sources.
+The `points` argument is recommended over it, because each access
+function’s help lists the arguments that source takes.
+
 ## Working with what comes back
 
 Everything an access function returns is the same shape, so the same

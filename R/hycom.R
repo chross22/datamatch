@@ -550,10 +550,13 @@ hycom_archive_per_day <- function(days, archives) {
 #' @seealso [hycom_variables()] for what can be read, [accessCopernicus()],
 #'   [accessFVCOM()], [accessCCMP()] and [accessERDDAP()] for the other sources,
 #'   [matchData()] for joining any of them
+#' @inheritParams fetching-at-points
 #' @export
 accessHYCOM <- function(vars, years = NULL, months = NULL, bounding_box,
                         dates = NULL, frequency = c("daily", "3hourly"),
-                        hour = 12L, archive = "GLBv53X", overwrite = FALSE) {
+                        hour = 12L, archive = "GLBv53X", points = NULL,
+                        tile = 1, buffer = 0.25, overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   frequency <- match.arg(frequency)
 
   archives <- hycom_archives()

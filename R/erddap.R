@@ -342,9 +342,12 @@ erddap_parse_das <- function(text) {
 #' }
 #' @seealso [erddap_datasets()] for what ships, [erddap_dataset()] for anything
 #'   else on an ERDDAP server
+#' @inheritParams fetching-at-points
 #' @export
 accessERDDAP <- function(vars, years = NULL, months = NULL, bounding_box,
-                         dates = NULL, dataset = "MUR", overwrite = FALSE) {
+                         dates = NULL, dataset = "MUR", points = NULL,
+                         tile = 1, buffer = 0.25, overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   if (is.list(dataset)) {
     spec <- dataset
     if (is.null(spec$server) || is.null(spec$dataset_id)) {

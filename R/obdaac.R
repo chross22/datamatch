@@ -560,11 +560,14 @@ obdaac_read <- function(path, entry, bounding_box) {
 #' @seealso [obdaac_sensors()], [obdaac_variables()], [accessERDDAP()] for
 #'   satellite fields that need no account, [fill_satellite_gaps()] for cloud
 #'   gaps
+#' @inheritParams fetching-at-points
 #' @export
 accessOBDAAC <- function(vars, years = NULL, months = NULL, bounding_box,
                          dates = NULL, frequency = c("daily", "monthly"),
                          sensor = "MODISA", resolution = "4km",
+                         points = NULL, tile = 1, buffer = 0.25,
                          overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   if (identical(frequency, "8day")) {
     stop("OB.DAAC publishes eight-day composites, but this package cannot join ",
          "them honestly:\nmatchData() joins on an hour, a day, a month or a ",

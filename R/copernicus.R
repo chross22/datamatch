@@ -702,6 +702,7 @@ stop_if_legacy_positional <- function(vars) {
 #'   Copernicus Marine Service, with `YEAR`/`MONTH`/`DAY` columns, an `HOUR`
 #'   column when the fetch was hourly, and a `<var>_depth` column for a derived
 #'   bottom variable
+#' @inheritParams fetching-at-points
 #' @export
 accessCopernicus <- function(vars, years = NULL, months = NULL,
                          bounding_box, dates = NULL,
@@ -709,7 +710,9 @@ accessCopernicus <- function(vars, years = NULL, months = NULL,
                          depth = c(0,1),
                          mode = c("reanalysis", "forecast"),
                          product_id = NULL, dataset_id = NULL,
-                         n_workers = 4, overwrite = FALSE) {
+                         n_workers = 4, points = NULL, tile = 1,
+                         buffer = 0.25, overwrite = FALSE) {
+  if (!is.null(points)) return(access_at_points(sys.function(), environment()))
   # product_id and dataset_id led this signature until 0.2.0, when the argument
   # order was brought into line with the other four access functions. A script
   # written against the old order and calling positionally would now put a
