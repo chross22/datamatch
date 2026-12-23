@@ -492,6 +492,11 @@ accessHYCOM(vars = c("BOTT", "BOTS"), points = stations)
 chosen, and the warning given when `buffer` may be too small to reach
 the nearest cell.
 
+`extract_at_points(stations, "hycom", vars = "BOTT")` returns the same
+values with the source chosen by name, for code that loops over sources.
+The `points` argument is recommended over it, because each access
+function’s help lists the arguments that source takes.
+
 ## Working with what comes back
 
 Everything an access function returns is the same shape, so the same

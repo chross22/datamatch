@@ -116,5 +116,6 @@ as a period the source does not cover, is warned about here too.
 }
 
 \seealso{
-\code{\link[=matchData]{matchData()}}, which every fetch at points ends in
+\code{\link[=matchData]{matchData()}}, which every fetch at points ends in;
+\code{\link[=extract_at_points]{extract_at_points()}}, which chooses the source by name
 }

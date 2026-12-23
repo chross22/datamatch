@@ -16,6 +16,11 @@
   also counted in a warning, since a nearer cell outside the box may exist.
   See `?fetching-at-points`.
 
+* **`extract_at_points()` does the same with the source chosen by name.** It
+  calls the source's access function with `points` and returns its result
+  unchanged. It is there for code that loops over sources. The `points`
+  argument is the recommended form.
+
 * **Two new sources: `accessCEFI()` and `accessOBDAAC()`.** Seven sources now
   sit behind one interface. Each of the two is here for something the other five
   do not do.

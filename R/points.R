@@ -98,7 +98,8 @@
 #' @param buffer <numeric> with `points`: degrees added to every side of each
 #'   tile's box, so the nearest grid cell is inside it.
 #' @name fetching-at-points
-#' @seealso [matchData()], which every fetch at points ends in
+#' @seealso [matchData()], which every fetch at points ends in;
+#'   [extract_at_points()], which chooses the source by name
 NULL
 
 #' Fetch at points on behalf of an access function
